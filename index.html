@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MS Signals — Gold BUY/SELL</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#141a24; --panel2:#1b2333; --border:#283245;
+    --txt:#e8edf5; --mut:#8a94a6; --gold:#f0b90b; --gold2:#fcd535;
+    --up:#22c55e; --down:#ef4444; --cyan:#22d3ee; --blue:#3b82f6; --amber:#fbbf24;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0e131c 0%,#0b0f17 100%);border-bottom:1px solid var(--border);padding:12px 14px}
+  .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px}
+  .logo{width:32px;height:32px;border-radius:8px;background:radial-gradient(circle at 35% 30%,#fcd535,#f0b90b 55%,#b8860b);display:flex;align-items:center;justify-content:center;font-weight:800;color:#1a1400;font-size:14px;box-shadow:0 0 14px rgba(240,185,11,.45)}
+  .brand h1{font-size:15px;margin:0;letter-spacing:.3px}
+  .brand .sub{font-size:10px;color:var(--mut);margin-top:1px}
+  .px{text-align:right}
+  .px .p{font-size:18px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
+  .px .s{font-size:10px;color:var(--mut)}
+  main{padding:12px;max-width:640px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .seg{display:flex;background:var(--panel2);border-radius:10px;padding:3px;gap:3px;margin-bottom:12px}
+  .seg button{flex:1;border:none;background:transparent;color:var(--mut);padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+  .seg button.active{background:var(--gold);color:#1a1400}
+  /* BIG signal */
+  .signal-card{text-align:center;padding:24px 14px}
+  .sig-badge{display:inline-block;font-size:32px;font-weight:800;padding:10px 28px;border-radius:14px;letter-spacing:2px;margin-bottom:8px}
+  .sig-buy{background:rgba(34,197,94,.18);color:#4ade80;box-shadow:0 0 24px rgba(34,197,94,.25)}
+  .sig-sell{background:rgba(239,68,68,.18);color:#f87171;box-shadow:0 0 24px rgba(239,68,68,.25)}
+  .sig-wait{background:rgba(138,148,166,.16);color:var(--mut)}
+  .sig-conf{font-size:13px;color:var(--mut);margin-top:4px}
+  .sig-conf b{color:var(--txt)}
+  /* SL/TP box */
+  .sltp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .sltp .cell{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+  .sltp .lbl{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+  .sltp .val{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px}
+  .sltp .entry{background:rgba(240,185,11,.1);border-color:rgba(240,185,11,.3)}
+  /* Entry/SL/TP detail */
+  .rows{margin-top:12px}
+  .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .row:last-child{border:none}
+  .row .k{color:var(--mut)}
+  .row .v{font-weight:600;font-variant-numeric:tabular-nums}
+  /* indicators */
+  .inds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .ind{background:var(--panel2);border-radius:9px;padding:8px;text-align:center}
+  .ind .l{font-size:9px;color:var(--mut);text-transform:uppercase}
+  .ind .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+  /* chart */
+  canvas{width:100%;height:180px;display:block;border-radius:10px;background:#0d1219}
+  .note{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.5}
+  .warn{background:rgba(240,185,11,.1);border:1px solid rgba(240,185,11,.25);border-radius:10px;padding:10px;font-size:11.5px;color:#fcd535;line-height:1.5;margin-top:10px}
+  .stat-pill{display:inline-block;background:var(--panel2);border-radius:20px;padding:4px 10px;font-size:11px;margin:2px;color:var(--mut)}
+  .stat-pill b{color:var(--txt)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand">
+      <div class="logo">MS</div>
+      <div>
+        <h1>MS Signals</h1>
+        <div class="sub">Gold BUY / SELL · Live</div>
+      </div>
+    </div>
+    <div class="px">
+      <div class="p" id="pxPrice">--</div>
+      <div class="s" id="pxTf">XAU/USD</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Timeframe selector -->
+  <div class="card">
+    <div class="seg" id="tfSeg">
+      <button data-tf="1" class="active">1 Min Candle</button>
+      <button data-tf="5">5 Min Candle</button>
+    </div>
+    <div style="font-size:11px;color:var(--mut);margin-top:-4px">Current candle: <b id="curTfLbl">1 min</b> — jo candle tum choose karoge uspe signal hoga</div>
+  </div>
+
+  <!-- BIG SIGNAL -->
+  <div class="card signal-card">
+    <div class="sig-badge sig-wait" id="sigBadge">WAIT</div>
+    <div class="sig-conf" id="sigConf">Market scan ho raha hai...</div>
+
+    <div class="sltp">
+      <div class="cell entry"><div class="lbl">ENTRY</div><div class="val" id="sltpEntry" style="color:var(--gold2)">--</div></div>
+      <div class="cell"><div class="lbl">SIGNAL</div><div class="val" id="sltpSide" style="color:var(--mut)">--</div></div>
+      <div class="cell"><div class="lbl">STOP LOSS</div><div class="val" id="sltpSL" style="color:#f87171">--</div></div>
+      <div class="cell"><div class="lbl">TAKE PROFIT</div><div class="val" id="sltpTP" style="color:#4ade80">--</div></div>
+    </div>
+  </div>
+
+  <!-- Details -->
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;margin-bottom:6px">📋 Signal Detail</div>
+    <div class="rows">
+      <div class="row"><span class="k">BUY Score</span><span class="v" id="buyScore" style="color:#4ade80">0</span></div>
+      <div class="row"><span class="k">SELL Score</span><span class="v" id="sellScore" style="color:#f87171">0</span></div>
+      <div class="row"><span class="k">Signal Strength</span><span class="v" id="strength">--</span></div>
+      <div class="row"><span class="k">ATR</span><span class="v" id="atrVal">--</span></div>
+      <div class="row"><span class="k">RSI (14)</span><span class="v" id="rsiVal">--</span></div>
+      <div class="row"><span class="k">ADX Trend</span><span class="v" id="adxVal">--</span></div>
+      <div class="row"><span class="k">EMA 21 / 55</span><span class="v" id="emaVal">--</span></div>
+      <div class="row"><span class="k">Spread</span><span class="v" id="spreadVal">--</span></div>
+      <div class="row"><span class="k">Last Signal</span><span class="v" id="lastSig">--</span></div>
+    </div>
+    <div class="inds" style="margin-top:10px">
+      <div class="ind"><div class="l">TREND</div><div class="v" id="agTrend" style="color:var(--mut)">--</div></div>
+      <div class="ind"><div class="l">MOMENTUM</div><div class="v" id="agMom" style="color:var(--mut)">--</div></div>
+      <div class="ind"><div class="l">SHIELD</div><div class="v" id="agShield" style="color:var(--mut)">--</div></div>
+    </div>
+  </div>
+
+  <!-- Live Chart -->
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px">📈 Live Chart</div>
+    <canvas id="chart" width="600" height="180"></canvas>
+    <div class="note">Live PAXG-USD (Gold) · Entry/SL/TP lines dikhai jayengi</div>
+  </div>
+
+  <!-- Accuracy warning -->
+  <div class="warn">
+    ⚠️ <b>Honest Baat:</b> Koi bhi system <b>100% accurate signal nahi de sakta</b> — market kabhi bhi news/event se palat sakta hai. Ye signal high-confidence hai, lekin 100% guarantee nahi hai. Har trade pe <b>Stop-Loss</b> zaroor lagao. Pehle Demo account pe test karo.
+  </div>
+
+  <div class="card">
+    <div style="font-size:12px;color:var(--mut);line-height:1.6">
+      <b>Kaise kaam karta hai:</b> 3 AI agents (Trend + Momentum + Shield) mil ke BUY/SELL decide karte hain. Signal ke saath <b>ENTRY, STOP LOSS, TAKE PROFIT</b> bhi diya jata hai. Agar market unsafe hai (high spread / spike), signal <b>WAIT</b> dega.
+      <br><br>
+      <b>Is signal ka use:</b> Broker ke MT5 mobile app mein signal dekh kar trade lagao. SL/TP values app se copy karke MT5 mein bhi daal sakte ho.
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+/* MS Signals — signal-focused client-side engine (no backend)
+   Live Gold = Coinbase Exchange PAXG-USD candles (CORS *)
+   1-min (granularity 60) + 5-min (granularity 300) candles
+*/
+const API_SPOT = "https://api.coinbase.com/v2/prices/XAU-USD/spot";
+const API_KLINE = "https://api.exchange.coinbase.com/products/PAXG-USD/candles";
+const SPREAD_DEF = 0.22;
+const DIGITS = 2;
+
+const engine = {
+  tf: 1,
+  bid: 0, ask: 0, spread: 0,
+  atr: 0, rsi: 50, adx: 20, pdi: 20, mdi: 20,
+  ema21: 0, ema55: 0,
+  buy: 0, sell: 0, side: "WAIT",
+  entry: 0, sl: 0, tp: 0,
+  strength: 0,
+  agents: {trend:{s:"--",t:"mut"}, momentum:{s:"--",t:"mut"}, shield:{s:"--",t:"mut"}},
+  candles: [], htf: [],
+  lastSig: "--",
+  lastSide: "",
+  lastSigTs: 0,
+  lastCandleSig: "",  // signal for the current forming candle
+};
+
+/* ---------- indicators ---------- */
+function ema(vals,p){ if(!vals.length)return[]; const k=2/(p+1); const o=[vals[0]]; for(let i=1;i<vals.length;i++)o.push(vals[i]*k+o[i-1]*(1-k)); return o; }
+function rsi(closes,period=14){ if(closes.length<period+2)return closes.map(()=>50); const g=[],l=[]; for(let i=1;i<closes.length;i++){const d=closes[i]-closes[i-1];g.push(Math.max(d,0));l.push(Math.max(-d,0));} let ag=0,al=0; for(let i=0;i<period;i++){ag+=g[i];al+=l[i];} ag/=period;al/=period; const out=new Array(period).fill(50); let rs=al>1e-12?(ag/al):100; out.push(100-(100/(1+rs))); for(let i=period;i<g.length;i++){ag=(ag*(period-1)+g[i])/period;al=(al*(period-1)+l[i])/period; if(al<=1e-12)out.push(100); else{rs=ag/al;out.push(100-(100/(1+rs)));}} return out; }
+function atr(cs,period=14){ if(cs.length<2)return cs.map(()=>0); const trs=[cs[0].high-cs[0].low]; for(let i=1;i<cs.length;i++){const h=cs[i].high,l=cs[i].low,pc=cs[i-1].close;trs.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)));} if(trs.length<period)return trs.map(()=>trs.reduce((a,b)=>a+b,0)/Math.max(trs.length,1)); const out=new Array(period).fill(trs.slice(0,period).reduce((a,b)=>a+b,0)/period); for(let i=period;i<trs.length;i++)out.push((out[i-1]*(period-1)+trs[i])/period); return out; }
+function adx(cs,period=14){ if(cs.length<period*2)return{adx:22,pdi:20,mdi:18}; const pdm=[],mdm=[],trl=[]; for(let i=1;i<cs.length;i++){const up=cs[i].high-cs[i-1].high,dn=cs[i-1].low-cs[i].low;pdm.push(up>dn&&up>0?up:0);mdm.push(dn>up&&dn>0?dn:0);trl.push(Math.max(cs[i].high-cs[i].low,Math.abs(cs[i].high-cs[i-1].close),Math.abs(cs[i].low-cs[i-1].close)));} let smtr=0,smp=0,smm=0; for(let i=0;i<period;i++){smtr+=trl[i];smp+=pdm[i];smm+=mdm[i];} const dxs=[]; let pdi=20,mdi=20; for(let i=period;i<trl.length;i++){smtr=smtr-(smtr/period)+trl[i];smp=smp-(smp/period)+pdm[i];smm=smm-(smm/period)+mdm[i]; if(smtr>1e-12){pdi=100*(smp/smtr);mdi=100*(smm/smtr);const d=pdi+mdi;dxs.push(d>1e-12?100*Math.abs(pdi-mdi)/d:0);}} if(!dxs.length)return{adx:20,pdi,mdi}; let a=dxs.slice(0,period).reduce((x,y)=>x+y,0)/Math.max(Math.min(dxs.length,period),1); for(let i=period;i<dxs.length;i++)a=(a*(period-1)+dxs[i])/period; return{adx:a,pdi,mdi}; }
+
+/* ---------- fetch ---------- */
+async function fetchJSON(url){ const r=await fetch(url,{headers:{"Accept":"application/json"}}); if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); }
+async function getSpot(){ try{ const d=await fetchJSON(API_SPOT); return parseFloat(d.data.amount); }catch(e){ return 0; } }
+async function getKlines(tf){ const gran=tf===1?60:300; const d=await fetchJSON(API_KLINE+"?granularity="+gran+"&limit=180"); return d.reverse().map(r=>({time:r[0],open:r[3],high:r[2],low:r[1],close:r[4],vol:r[5]})); }
+
+/* ---------- signal engine ---------- */
+function computeSignal(candles, htf){
+  const c1=candles[candles.length-1], c2=candles[candles.length-2];
+  const closes=candles.map(c=>c.close);
+  const e21=ema(closes,21), e55=ema(closes,55);
+  const rsiArr=rsi(closes,14);
+  const atrArr=atr(candles,14);
+  const adxR=adx(candles,14);
+  const e12=ema(closes,12), e26=ema(closes,26);
+  const macdMain=e12.map((v,i)=>v-e26[i]);
+  const macdSig=ema(macdMain,9);
+  const macdHist=macdMain.map((v,i)=>v-macdSig[i]);
+  const curAtr=Math.max(atrArr[atrArr.length-1], SPREAD_DEF*2.5);
+
+  // Agent 1: Trend (max 40)
+  let tb=0,ts=0;
+  if(htf.length>=55){
+    const h50=ema(htf,50), h150=ema(htf,Math.min(150,htf.length));
+    if(h50[h50.length-1]>=h150[h50.length-1]&&c1.close>=h50[h50.length-1])tb+=18;
+    else if(c1.close>=h50[h50.length-1])tb+=11;
+    if(h50[h50.length-1]<=h150[h50.length-1]&&c1.close<=h50[h50.length-1])ts+=18;
+    else if(c1.close<=h50[h50.length-1])ts+=11;
+  } else { tb+=10; ts+=10; }
+  const ltfBull=e21[e21.length-1]>e55[e21.length-1]&&e21[e21.length-1]>=e21[e21.length-2];
+  const ltfBear=e21[e21.length-1]<e55[e21.length-1]&&e21[e21.length-1]<=e21[e21.length-2];
+  if(ltfBull)tb+=(adxR.adx>=17&&adxR.pdi>=adxR.mdi)?22:14;
+  else if(adxR.pdi>adxR.mdi&&c1.close>e21[e21.length-1])tb+=10;
+  if(ltfBear)ts+=(adxR.adx>=17&&adxR.mdi>=adxR.pdi)?22:14;
+  else if(adxR.mdi>adxR.pdi&&c1.close<e21[e21.length-1])ts+=10;
+  if(tb>=26&&tb>ts)engine.agents.trend={s:"BULLISH",t:"good"};
+  else if(ts>=26&&ts>tb)engine.agents.trend={s:"BEARISH",t:"bad"};
+  else engine.agents.trend={s:"RANGING",t:"warn"};
+
+  // Agent 2: Momentum (max 35)
+  let mb=0,ms=0;
+  const r1=rsiArr[rsiArr.length-1], r2=rsiArr[rsiArr.length-2];
+  if(r1>=46&&r1<=70&&r1>=r2)mb+=20; else if(r1>=42&&r1<=73)mb+=12;
+  if(r1>=30&&r1<=54&&r1<=r2)ms+=20; else if(r1>=27&&r1<=58)ms+=12;
+  if(macdMain[macdMain.length-1]>=macdSig[macdSig.length-1]&&macdHist[macdHist.length-1]>=macdHist[macdHist.length-2])mb+=15;
+  else if(macdMain[macdMain.length-1]>=macdSig[macdSig.length-1]||macdHist[macdHist.length-1]>macdHist[macdHist.length-2])mb+=9;
+  if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]&&macdHist[macdHist.length-1]<=macdHist[macdHist.length-2])ms+=15;
+  else if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]||macdHist[macdHist.length-1]<macdHist[macdHist.length-2])ms+=9;
+  if(mb>=24&&mb>=ms)engine.agents.momentum={s:"BUY PULSE",t:"good"};
+  else if(ms>=24&&ms>mb)engine.agents.momentum={s:"SELL PULSE",t:"bad"};
+  else engine.agents.momentum={s:"NEUTRAL",t:"warn"};
+
+  // Agent 3: Shield (max 25)
+  const spreadOk = engine.spread <= curAtr*0.45;
+  const rng = Math.max(c1.high-c1.low,1e-9);
+  const spikeSafe = rng <= curAtr*3.0;
+  if(!spreadOk){ engine.agents.shield={s:"HIGH SPREAD",t:"bad"}; return{side:"WAIT",buy:0,sell:0,atr:curAtr,rsi:r1,adx:adxR.adx,pdi:adxR.pdi,mdi:adxR.mdi,e21:e21[e21.length-1],e55:e55[e55.length-1]}; }
+  if(!spikeSafe){ engine.agents.shield={s:"SPIKE WAIT",t:"warn"}; return{side:"WAIT",buy:0,sell:0,atr:curAtr,rsi:r1,adx:adxR.adx,pdi:adxR.pdi,mdi:adxR.mdi,e21:e21[e21.length-1],e55:e55[e55.length-1]}; }
+  let sb=8,ss=8;
+  if(c1.close>=c1.open&&c1.close>=e21[e21.length-1])sb+=Math.abs(c1.close-e21[e21.length-1])<=curAtr*1.8?17:9;
+  else if(c2.close>c2.open&&c1.close>=e21[e21.length-1])sb+=11;
+  if(c1.close<=c1.open&&c1.close<=e21[e21.length-1])ss+=Math.abs(e21[e21.length-1]-c1.close)<=curAtr*1.8?17:9;
+  else if(c2.close<c2.open&&c1.close<=e21[e21.length-1])ss+=11;
+  engine.agents.shield={s:"SHIELD OK",t:"good"};
+
+  // final scores — confluence-style
+  const tbuy = tb>=ts? Math.min(99,tb+mb+sb):Math.max(15,(tb+mb)>>1);
+  const tsell = ts>=tb? Math.min(99,ts+ms+ss):Math.max(15,(ts+ms)>>1);
+
+  // Determine side — require decent strength
+  let side="WAIT";
+  if(tbuy>=tsell && tbuy>=50) side="BUY";
+  else if(tsell>tbuy && tsell>=50) side="SELL";
+
+  // SL/TP based on ATR
+  const slDist = curAtr*1.6;
+  const tpDist = curAtr*2.4;
+  const entry = engine.bid>0? engine.bid : c1.close;
+  let sl,tp;
+  if(side==="BUY"){ sl=entry-slDist; tp=entry+tpDist; }
+  else if(side==="SELL"){ sl=entry+slDist; tp=entry-tpDist; }
+  else { sl=0; tp=0; }
+
+  return {side, buy:Math.round(tbuy), sell:Math.round(tsell), atr:curAtr, rsi:r1, adx:adxR.adx, pdi:adxR.pdi, mdi:adxR.mdi, e21:e21[e21.length-1], e55:e55[e55.length-1], entry, sl, tp};
+}
+
+/* ---------- main loop ---------- */
+let lastOhlc=0;
+async function loop(){
+  const now=Date.now()/1000;
+  // spot
+  const spot=await getSpot();
+  if(spot>0){ engine.bid=spot-SPREAD_DEF/2; engine.ask=spot+SPREAD_DEF/2; engine.spread=Math.max(engine.ask-engine.bid,0); }
+  // candles (1-min: refresh each 6s; 5-min: each 8s)
+  const refresh = engine.tf===1?6:8;
+  if(now-lastOhlc>=refresh || engine.candles.length===0){
+    try{ engine.candles=await getKlines(engine.tf); lastOhlc=now; }catch(e){}
+  }
+  // htf (hourly) every 20s
+  if(engine.htf.length===0 || now-(engine.htfTs||0)>=20){
+    try{ const h=await getKlines(60); engine.htf=h.map(c=>c.close); engine.htfTs=now; }catch(e){}
+  }
+  if(engine.candles.length<30){ render(); return; }
+  // live-update last candle
+  const mid=(engine.bid+engine.ask)/2;
+  engine.candles[engine.candles.length-1].close=mid;
+  engine.candles[engine.candles.length-1].high=Math.max(engine.candles[engine.candles.length-1].high,mid);
+  engine.candles[engine.candles.length-1].low=Math.min(engine.candles[engine.candles.length-1].low,mid);
+
+  const res=computeSignal(engine.candles, engine.htf);
+  engine.side=res.side; engine.buy=res.buy; engine.sell=res.sell;
+  engine.atr=res.atr; engine.rsi=res.rsi; engine.adx=res.adx; engine.pdi=res.pdi; engine.mdi=res.mdi;
+  engine.ema21=res.e21; engine.ema55=res.e55;
+  engine.entry=res.entry; engine.sl=res.sl; engine.tp=res.tp;
+  engine.strength = Math.max(engine.buy, engine.sell);
+
+  // track last BUY/SELL signal (not WAIT)
+  if(res.side!=="WAIT" && res.side!==engine.lastSide){
+    engine.lastSide=res.side;
+    const ts=new Date().toLocaleTimeString("en-GB",{hour12:false});
+    engine.lastSig=`${res.side} @ ${res.entry.toFixed(2)} · SL ${res.sl.toFixed(2)} · TP ${res.tp.toFixed(2)}`;
+    engine.lastSigTs=Date.now();
+    try{ if("Notification" in window && Notification.permission==="granted"){ new Notification(`MS Signal: ${res.side}`, {body:engine.lastSig}); } }catch(e){}
+  }
+  render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.getElementById("pxPrice").textContent = engine.bid>0? engine.bid.toFixed(DIGITS) : "--";
+  document.getElementById("pxTf").textContent = "XAU/USD · "+(engine.tf===1?"1m":"5m");
+  document.getElementById("curTfLbl").textContent = engine.tf===1?"1 min":"5 min";
+
+  const badge=document.getElementById("sigBadge");
+  badge.className="sig-badge sig-"+engine.side.toLowerCase();
+  badge.textContent=engine.side;
+  const conf = engine.strength>0? `<b>${engine.strength}%</b> confidence · BUY ${engine.buy} / SELL ${engine.sell}` : "Scanning market...";
+  document.getElementById("sigConf").innerHTML=conf;
+
+  document.getElementById("sltpEntry").textContent = engine.entry? engine.entry.toFixed(DIGITS) : "--";
+  document.getElementById("sltpSide").textContent = engine.side;
+  document.getElementById("sltpSide").style.color = engine.side==="BUY"?"#4ade80":engine.side==="SELL"?"#f87171":"var(--mut)";
+  document.getElementById("sltpSL").textContent = engine.sl? engine.sl.toFixed(DIGITS) : "--";
+  document.getElementById("sltpTP").textContent = engine.tp? engine.tp.toFixed(DIGITS) : "--";
+
+  document.getElementById("buyScore").textContent=engine.buy;
+  document.getElementById("sellScore").textContent=engine.sell;
+  document.getElementById("strength").textContent=engine.strength+"%";
+  document.getElementById("atrVal").textContent=engine.atr?engine.atr.toFixed(2):"--";
+  document.getElementById("rsiVal").textContent=engine.rsi?engine.rsi.toFixed(1):"--";
+  document.getElementById("adxVal").textContent=engine.adx?engine.adx.toFixed(1):"--";
+  document.getElementById("emaVal").textContent=engine.ema21?engine.ema21.toFixed(2)+" / "+engine.ema55.toFixed(2):"--";
+  document.getElementById("spreadVal").textContent=engine.spread?engine.spread.toFixed(2):"--";
+  document.getElementById("lastSig").textContent=engine.lastSig;
+
+  const toneColor={good:"#4ade80",warn:"#fcd535",bad:"#f87171",mut:"#8a94a6"};
+  document.getElementById("agTrend").textContent=engine.agents.trend.s;
+  document.getElementById("agTrend").style.color=toneColor[engine.agents.trend.t];
+  document.getElementById("agMom").textContent=engine.agents.momentum.s;
+  document.getElementById("agMom").style.color=toneColor[engine.agents.momentum.t];
+  document.getElementById("agShield").textContent=engine.agents.shield.s;
+  document.getElementById("agShield").style.color=toneColor[engine.agents.shield.t];
+
+  drawChart();
+}
+function drawChart(){
+  const cv=document.getElementById("chart");
+  const ctx=cv.getContext("2d");
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const cs=engine.candles;
+  if(cs.length<2)return;
+  const view=cs.slice(-70);
+  let mn=1e9,mx=-1e9;
+  for(const c of view){mn=Math.min(mn,c.low);mx=Math.max(mx,c.high);}
+  if(mx-mn<1e-9){mx+=1;mn-=1;}
+  const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
+  const xStep=W/view.length;
+  ctx.strokeStyle="rgba(40,50,69,.5)";ctx.lineWidth=1;
+  for(let i=0;i<=3;i++){const y=8+(H-16)*i/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const closes=cs.map(c=>c.close);
+  const e21=ema(closes,21),e55=ema(closes,55);
+  const yOf=v=>8+(H-16)*(1-(v-mn)/(mx-mn));
+  const xOf=i=>i*xStep+xStep/2;
+  function line(arr,color){ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<arr.length;i++){const x=xOf(i),y=yOf(arr[i]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();}
+  line(e21,"#22d3ee"); line(e55,"#f0b90b");
+  for(let i=0;i<view.length;i++){
+    const c=view[i];const x=xOf(i);
+    const up=c.close>=c.open;
+    ctx.strokeStyle=up?"#22c55e":"#ef4444";ctx.fillStyle=up?"#22c55e":"#ef4444";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,yOf(c.high));ctx.lineTo(x,yOf(c.low));ctx.stroke();
+    const bh=Math.max(xStep*0.6,2);
+    ctx.fillRect(x-bh/2,yOf(Math.max(c.open,c.close)),bh,Math.max(Math.abs(yOf(c.open)-yOf(c.close)),1));
+  }
+  // SL/TP lines on chart
+  if(engine.side!=="WAIT" && engine.sl && engine.tp){
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle="#f87171";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,yOf(engine.sl));ctx.lineTo(W,yOf(engine.sl));ctx.stroke();
+    ctx.strokeStyle="#4ade80";ctx.beginPath();ctx.moveTo(0,yOf(engine.tp));ctx.lineTo(W,yOf(engine.tp));ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="#f87171";ctx.font="10px sans-serif";ctx.fillText("SL",4,yOf(engine.sl)-3);
+    ctx.fillStyle="#4ade80";ctx.fillText("TP",4,yOf(engine.tp)-3);
+    ctx.fillStyle="#fcd535";ctx.fillText("ENTRY",4,yOf(engine.entry)-3);
+    ctx.strokeStyle="#fcd535";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,yOf(engine.entry));ctx.lineTo(W,yOf(engine.entry));ctx.stroke();
+  }
+}
+
+/* ---------- controls ---------- */
+document.querySelectorAll("#tfSeg button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll("#tfSeg button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    engine.tf=parseInt(btn.dataset.tf);
+    engine.candles=[]; engine.htf=[]; lastOhlc=0;
+    engine.lastSide="";
+    render();
+  });
+});
+
+/* ---------- boot ---------- */
+render();
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
+if("Notification" in window && Notification.permission==="default"){
+  // request permission on first interaction
+  document.body.addEventListener("click",function once(){ Notification.requestPermission().then(()=>{}); document.body.removeEventListener("click",once); },{once:true});
+}
+setInterval(loop, 2000);
+</script>
+</body>
+</html>
