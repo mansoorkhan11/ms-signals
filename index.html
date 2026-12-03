@@ -260,16 +260,15 @@ function computeSignal(candles, htf, bid, ask){
   const tbuy = tb>=ts? Math.min(99,tb+mb+sb):Math.max(15,(tb+mb)>>1);
   const tsell = ts>=tb? Math.min(99,ts+ms+ss):Math.max(15,(ts+ms)>>1);
 
-  // ---- DECISION: decisive — lean to stronger side, market-following ----
-  // Pick the side with higher score. Only WAIT if shield blocks or scores near-equal.
+  // ---- DECISION: decisive — always pick stronger side, market-following ----
+  // Pick the side with higher score. Only WAIT if shield blocks or scores truly equal.
   let side="WAIT";
   if(!spreadOk || !spikeSafe){
     side="WAIT"; // shield blocking — no trade
   } else {
-    const gap = Math.abs(tbuy - tsell);
-    if(tbuy > tsell && tbuy >= 45) side="BUY";
-    else if(tsell > tbuy && tsell >= 45) side="SELL";
-    else side="WAIT"; // scores near-equal = no clear direction
+    if(tbuy > tsell) side="BUY";
+    else if(tsell > tbuy) side="SELL";
+    else side="WAIT"; // scores exactly equal
   }
 
   // SL/TP

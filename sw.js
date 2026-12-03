@@ -1,6 +1,6 @@
-// MS Bot service worker — offline shell caching (live data always fetched fresh)
-const CACHE = "ms-bot-static-v1";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+// MS Signals service worker — v2 (force fresh HTML, only cache icons)
+const CACHE = "ms-signals-v2";
+const SHELL = ["./icons/icon-192.png", "./icons/icon-512.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,18 +14,21 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  // API calls always go to network (never cache stale prices)
+  // API calls always network (never cache prices)
   if (url.hostname.includes("coinbase.com") || url.hostname.includes("coingecko.com")) {
     return;
   }
-  // App shell: network-first, fall back to cache
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
-        return res;
-      })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match("./index.html")))
-  );
+  // HTML: ALWAYS network (never serve stale cached HTML) — forces fresh app
+  if (e.request.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith("index.html")) {
+    return fetch(e.request).catch(() => caches.match("./index.html"));
+  }
+  // Icons/assets: cache-first
+  if (SHELL.some((s) => url.pathname.endsWith(s.replace("./", ""))) || url.pathname.includes("/icons/")) {
+    e.respondWith(
+      caches.match(e.request).then((r) => r || fetch(e.request).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; }))
+    );
+    return;
+  }
+  // Default: network-first
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
