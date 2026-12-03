@@ -22,38 +22,27 @@
   .logo{width:32px;height:32px;border-radius:8px;background:radial-gradient(circle at 35% 30%,#fcd535,#f0b90b 55%,#b8860b);display:flex;align-items:center;justify-content:center;font-weight:800;color:#1a1400;font-size:14px;box-shadow:0 0 14px rgba(240,185,11,.45)}
   .brand h1{font-size:15px;margin:0}
   .brand .sub{font-size:10px;color:var(--mut);margin-top:1px}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);margin-right:4px;animation:blink 1.5s infinite}
+  @keyframes blink{50%{opacity:.3}}
   .px{text-align:right}
   .px .p{font-size:18px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
   .px .s{font-size:10px;color:var(--mut)}
   main{padding:12px;max-width:640px;margin:0 auto}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
-
-  /* timeframe */
   .seg{display:flex;background:var(--panel2);border-radius:10px;padding:3px;gap:3px;margin-bottom:12px}
   .seg button{flex:1;border:none;background:transparent;color:var(--mut);padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
   .seg button.active{background:var(--gold);color:#1a1400}
 
-  /* BIG ANALYZE button */
-  .big-btn{width:100%;border:none;border-radius:14px;padding:22px;font-size:19px;font-weight:800;cursor:pointer;letter-spacing:1px;transition:transform .08s,opacity .2s;color:#fff}
-  .big-btn:active{transform:scale(.97)}
-  .big-btn.idle{background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 6px 22px rgba(59,130,246,.4)}
-  .big-btn.loading{background:linear-gradient(135deg,#6b7280,#374151);pointer-events:none}
-  .btn-row{align-items:stretch}
-  .btn-row .big-btn{padding:18px 10px;font-size:15px;letter-spacing:.5px}
-  .btn-sub{font-size:11px;color:var(--mut);text-align:center;margin-top:6px;min-height:14px}
-
-  /* result */
-  .result-card{text-align:center;padding:20px 14px;display:none}
-  .result-card.show{display:block;animation:pop .25s ease}
-  @keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
-  .sig-badge{display:inline-block;font-size:40px;font-weight:800;padding:12px 36px;border-radius:16px;letter-spacing:3px;margin-bottom:6px}
+  /* LIVE SIGNAL (auto-updating) */
+  .live-banner{text-align:center;font-size:11px;color:var(--mut);margin-bottom:8px}
+  .result-card{text-align:center;padding:18px 14px}
+  .sig-badge{display:inline-block;font-size:42px;font-weight:800;padding:14px 40px;border-radius:18px;letter-spacing:3px;margin-bottom:8px;transition:all .3s}
   .sig-buy{background:rgba(34,197,94,.2);color:#4ade80;box-shadow:0 0 30px rgba(34,197,94,.3)}
   .sig-sell{background:rgba(239,68,68,.2);color:#f87171;box-shadow:0 0 30px rgba(239,68,68,.3)}
   .sig-wait{background:rgba(138,148,166,.18);color:var(--mut)}
   .conf{font-size:13px;color:var(--mut);margin-top:4px}
   .conf b{color:var(--txt)}
 
-  /* ENTRY / SL / TP big box */
   .sltp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
   .sltp .cell{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:10px 6px;text-align:center}
   .sltp .lbl{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
@@ -62,24 +51,31 @@
   .c-sl .val{color:#f87171}
   .c-tp .val{color:#4ade80}
 
-  /* rows */
   .rows{margin-top:12px}
   .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px}
   .row:last-child{border:none}
   .row .k{color:var(--mut)}
   .row .v{font-weight:600;font-variant-numeric:tabular-nums}
 
-  /* indicators */
   .inds{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
   .ind{background:var(--panel2);border-radius:9px;padding:7px 4px;text-align:center}
   .ind .l{font-size:8.5px;color:var(--mut);text-transform:uppercase}
   .ind .v{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
 
-  canvas{width:100%;height:170px;display:block;border-radius:10px;background:#0d1219}
+  /* BIG CHART — clearly visible */
+  .chart-card canvas{width:100%;height:280px;display:block;border-radius:12px;background:#0d1219;border:1px solid var(--border)}
+  .chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .chart-head .t{font-size:13px;font-weight:600}
+  .chart-head .dir{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+  .dir-up{background:rgba(34,197,94,.16);color:#4ade80}
+  .dir-down{background:rgba(239,68,68,.16);color:#f87171}
+  .dir-range{background:rgba(240,185,11,.16);color:#fcd535}
   .note{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.5}
   .warn{background:rgba(240,185,11,.1);border:1px solid rgba(240,185,11,.25);border-radius:10px;padding:10px;font-size:11.5px;color:#fcd535;line-height:1.5}
   .copy-btn{width:100%;border:none;background:var(--panel2);color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;margin-top:12px}
   .copy-btn:active{transform:scale(.97)}
+  .analyze-btn{width:100%;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;margin-bottom:10px}
+  .analyze-btn:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -89,7 +85,7 @@
       <div class="logo">MS</div>
       <div>
         <h1>MS Signals</h1>
-        <div class="sub">Gold BUY / SELL · Fast</div>
+        <div class="sub"><span class="live-dot"></span>Live · Market track kar raha</div>
       </div>
     </div>
     <div class="px">
@@ -108,19 +104,11 @@
     </div>
   </div>
 
-  <!-- ANALYZE + RESET buttons -->
-  <div class="card">
-    <div class="btn-row" style="display:flex;gap:8px">
-      <button class="big-btn idle" id="analyzeBtn" onclick="analyze()" style="flex:2">🔍 ANALYZE</button>
-      <button class="big-btn reset-btn" onclick="resetSignal()" style="flex:1;background:linear-gradient(135deg,#334155,#1e293b)">↺ RESET</button>
-    </div>
-    <div class="btn-sub" id="btnSub">Click ANALYZE — 5 second mein signal milega</div>
-  </div>
-
-  <!-- Result -->
+  <!-- LIVE SIGNAL (auto-updating with market) -->
   <div class="card result-card" id="resultCard">
-    <div class="sig-badge sig-wait" id="sigBadge">--</div>
-    <div class="conf" id="sigConf"></div>
+    <div class="live-banner" id="liveBanner">Market track ho raha hai — signal auto update hoga</div>
+    <div class="sig-badge sig-wait" id="sigBadge">WAIT</div>
+    <div class="conf" id="sigConf">Market scan ho raha hai...</div>
 
     <div class="sltp">
       <div class="cell c-entry"><div class="lbl">ENTRY</div><div class="val" id="sltpEntry">--</div></div>
@@ -147,21 +135,31 @@
     </div>
   </div>
 
-  <!-- Chart -->
+  <!-- BIG LIVE CHART -->
+  <div class="card chart-card">
+    <div class="chart-head">
+      <div class="t">📈 Live Market Chart</div>
+      <div class="dir dir-range" id="dirBadge">RANGING</div>
+    </div>
+    <canvas id="chart" width="600" height="280"></canvas>
+    <div class="note">Chart market ke saath auto-update hoga (3 second). SL/TP lines signal ke hisaab se dikhengi</div>
+  </div>
+
+  <!-- Manual analyze -->
   <div class="card">
-    <div style="font-size:13px;font-weight:600;margin-bottom:8px">📈 Live Chart (SL/TP lines)</div>
-    <canvas id="chart" width="600" height="170"></canvas>
-    <div class="note">Click <b>ANALYZE</b> ke baad ye chart update hoga, SL/TP lines dikhengi</div>
+    <button class="analyze-btn" onclick="analyzeNow()">🔍 FORCE ANALYZE (abhi scan karo)</button>
+    <div class="note" style="margin-top:6px">Auto-mode chal raha hai. Yahan click karke abhi foran scan kar sakte hain.</div>
   </div>
 
   <div class="warn">
-    ⚠️ <b>Honest Baat:</b> Koi bhi system <b>100% accurate nahi hai</b>. Ye signal high-confidence hai, lekin guarantee nahi. Har trade pe <b>Stop-Loss</b> zaroor lagao. Pehle Demo account pe test karo.
+    ⚠️ <b>Honest Baat:</b> Koi bhi system <b>100% accurate nahi hai</b>. Ye signal market ke saath chalta hai aur high-confidence hai, lekin guarantee nahi. Har trade pe <b>Stop-Loss</b> zaroor lagao. Pehle Demo account pe test karo.
   </div>
 </main>
 
 <script>
 "use strict";
-/* MS Signals — button-triggered, fast decisive signal engine (no backend)
+/* MS Signals — AUTO-LIVE mode (no backend)
+   Chart + signal market ke saath auto-update hote hain (3s)
    Live Gold = Coinbase PAXG-USD candles (CORS *)
 */
 const API_SPOT = "https://api.coinbase.com/v2/prices/XAU-USD/spot";
@@ -174,6 +172,7 @@ const state = {
   bid: 0, ask: 0, spread: 0,
   candles: [], htf: [],
   result: null,
+  lastSide: "",
 };
 
 /* ---------- indicators ---------- */
@@ -187,7 +186,23 @@ async function fetchJSON(url){ const r=await fetch(url,{headers:{"Accept":"appli
 async function getSpot(){ try{ const d=await fetchJSON(API_SPOT); return parseFloat(d.data.amount); }catch(e){ return 0; } }
 async function getKlines(tf){ const gran=tf===1?60:300; const d=await fetchJSON(API_KLINE+"?granularity="+gran+"&limit=350"); return d.reverse().map(r=>({time:r[0],open:r[3],high:r[2],low:r[1],close:r[4],vol:r[5]})); }
 
-/* ---------- decisive signal ---------- */
+/* ---------- market direction ---------- */
+function marketDir(candles){
+  if(candles.length<5) return "RANGING";
+  const closes=candles.map(c=>c.close);
+  const chg10=(closes[-1]-closes[-10])/closes[-10]*100;
+  const chg30=(closes[-1]-closes[-30])/closes[-30]*100;
+  const e21=ema(closes,21), e55=ema(closes,55);
+  const priceVs21 = closes[-1]>=e21[-1];
+  const priceVs55 = closes[-1]>=e55[-1];
+  const bullStruct = priceVs21 && priceVs55;
+  const bearStruct = !priceVs21 && !priceVs55;
+  if(bullStruct && chg10>0.05 && chg30>0) return "UP";
+  if(bearStruct && chg10<-0.05 && chg30<0) return "DOWN";
+  return "RANGING";
+}
+
+/* ---------- signal — balanced, market-following ---------- */
 function computeSignal(candles, htf, bid, ask){
   if(candles.length<25) return {side:"WAIT",reason:"Less data",buy:0,sell:0};
   const c1=candles[candles.length-1], c2=candles[candles.length-2];
@@ -203,7 +218,7 @@ function computeSignal(candles, htf, bid, ask){
   const curAtr=Math.max(atrArr[atrArr.length-1], SPREAD_DEF*2.5);
   const mid=(bid+ask)/2;
 
-  // Trend (max 40)
+  // ---- Trend (max 40) ----
   let tb=0,ts=0;
   if(htf.length>=55){
     const h50=ema(htf,50), h150=ema(htf,Math.min(150,htf.length));
@@ -219,7 +234,7 @@ function computeSignal(candles, htf, bid, ask){
   if(ltfBear)ts+=(adxR.adx>=17&&adxR.mdi>=adxR.pdi)?22:14;
   else if(adxR.mdi>adxR.pdi&&mid<e21[e21.length-1])ts+=10;
 
-  // Momentum (max 35)
+  // ---- Momentum (max 35) ----
   let mb=0,ms=0;
   const r1=rsiArr[rsiArr.length-1], r2=rsiArr[rsiArr.length-2];
   if(r1>=46&&r1<=70&&r1>=r2)mb+=20; else if(r1>=42&&r1<=73)mb+=12;
@@ -229,10 +244,10 @@ function computeSignal(candles, htf, bid, ask){
   if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]&&macdHist[macdHist.length-1]<=macdHist[macdHist.length-2])ms+=15;
   else if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]||macdHist[macdHist.length-1]<macdHist[macdHist.length-2])ms+=9;
 
-  // Shield — softer: only block on extreme spike, otherwise reduce score
+  // ---- Shield (max 25) ----
   const spreadOk = (ask-bid) <= curAtr*0.5;
   const rng = Math.max(c1.high-c1.low,1e-9);
-  const spike = rng <= curAtr*3.5;
+  const spikeSafe = rng <= curAtr*3.5;
   let sb=8,ss=8;
   if(c1.close>=c1.open&&c1.close>=e21[e21.length-1])sb+=Math.abs(c1.close-e21[e21.length-1])<=curAtr*1.8?17:9;
   else if(c2.close>c2.open&&c1.close>=e21[e21.length-1])sb+=11;
@@ -242,104 +257,107 @@ function computeSignal(candles, htf, bid, ask){
   const tbuy = tb>=ts? Math.min(99,tb+mb+sb):Math.max(15,(tb+mb)>>1);
   const tsell = ts>=tb? Math.min(99,ts+ms+ss):Math.max(15,(ts+ms)>>1);
 
-  // DECISIVE: always lean to a side if data available. Use score gap.
-  // If spike extreme or spread way too high, still give side but lower confidence.
-  let side;
-  if(tbuy>=tsell) side="BUY";
-  else side="SELL";
+  // ---- DECISION: balanced, market-following ----
+  // Require clear direction + spread/spike safe. Ranging market = WAIT.
+  let side="WAIT";
+  if(!spreadOk || !spikeSafe){
+    side="WAIT"; // shield blocking — no trade
+  } else {
+    const gap = Math.abs(tbuy - tsell);
+    if(tbuy > tsell + 8 && tbuy >= 50) side="BUY";
+    else if(tsell > tbuy + 8 && tsell >= 50) side="SELL";
+    else side="WAIT"; // scores too close = no clear direction
+  }
 
   // SL/TP
   const slDist = curAtr*1.6;
   const tpDist = curAtr*2.4;
   const entry = bid>0? bid : c1.close;
-  let sl,tp;
+  let sl=0,tp=0;
   if(side==="BUY"){ sl=entry-slDist; tp=entry+tpDist; }
-  else { sl=entry+slDist; tp=entry-tpDist; }
+  else if(side==="SELL"){ sl=entry+slDist; tp=entry-tpDist; }
 
-  const confidence = Math.max(tbuy,tsell);
-  return {side, buy:Math.round(tbuy), sell:Math.round(tsell), atr:curAtr, rsi:r1, adx:adxR.adx, pdi:adxR.pdi, mdi:adxR.mdi, e21:e21[e21.length-1], e55:e55[e55.length-1], entry, sl, tp, spreadOk, spike};
+  return {side, buy:Math.round(tbuy), sell:Math.round(tsell), atr:curAtr, rsi:r1, adx:adxR.adx,
+          pdi:adxR.pdi, mdi:adxR.mdi, e21:e21[e21.length-1], e55:e55[e55.length-1],
+          entry, sl, tp, spreadOk, spikeSafe};
 }
 
-/* ---------- analyze (button triggered) ---------- */
-async function analyze(){
-  const btn=document.getElementById("analyzeBtn");
-  const sub=document.getElementById("btnSub");
-  btn.className="big-btn loading";
-  btn.textContent="⏳ SCANNING FULL CHART...";
-  sub.textContent="Poora chart scan ho raha hai — 5 second mein answer...";
-
-  try{
-    // fetch fresh spot + candles (parallel) — full chart (max candles)
-    const [spot, klines, htfK] = await Promise.all([
-      getSpot(),
-      getKlines(state.tf),
-      getKlines(60)
-    ]);
-    if(spot>0){ state.bid=spot-SPREAD_DEF/2; state.ask=spot+SPREAD_DEF/2; state.spread=Math.max(state.ask-state.bid,0); }
-    state.candles=klines;
-    state.htf=htfK.map(c=>c.close);
-
-    // live-update last candle
-    if(state.candles.length){
-      const mid=(state.bid+state.ask)/2;
-      const c=state.candles[state.candles.length-1];
-      c.close=mid; c.high=Math.max(c.high,mid); c.low=Math.min(c.low,mid);
-    }
-
-    const res=computeSignal(state.candles, state.htf, state.bid, state.ask);
-    state.result=res;
-    showResult(res);
-    sub.textContent="Done — naya signal ready, phir se ANALYZE kar sakte hain (unlimited)";
-  }catch(e){
-    sub.textContent="Error: internet check karein aur phir try karein";
+/* ---------- AUTO-LIVE loop (chart + signal market ke saath) ---------- */
+let lastOhlc=0;
+async function liveLoop(){
+  const now=Date.now()/1000;
+  // spot every cycle
+  const spot=await getSpot();
+  if(spot>0){ state.bid=spot-SPREAD_DEF/2; state.ask=spot+SPREAD_DEF/2; state.spread=Math.max(state.ask-state.bid,0); }
+  // candles refresh — 1min: every 4s, 5min: every 6s (keep chart live)
+  const refresh = state.tf===1?4:6;
+  if(now-lastOhlc>=refresh || state.candles.length===0){
+    try{ state.candles=await getKlines(state.tf); lastOhlc=now; }catch(e){}
   }
-  btn.className="big-btn idle";
-  btn.textContent="🔍 ANALYZE";
+  // htf once
+  if(state.htf.length===0){
+    try{ const h=await getKlines(60); state.htf=h.map(c=>c.close); }catch(e){}
+  }
+  if(state.candles.length<25){ render(); return; }
+  // live-update last candle
+  const mid=(state.bid+state.ask)/2;
+  const c=state.candles[state.candles.length-1];
+  c.close=mid; c.high=Math.max(c.high,mid); c.low=Math.min(c.low,mid);
+
+  // compute signal
+  const res=computeSignal(state.candles, state.htf, state.bid, state.ask);
+  state.result=res;
+
+  // track direction change
+  if(res.side!=="WAIT" && res.side!==state.lastSide){
+    state.lastSide=res.side;
+    try{ if("Notification" in window && Notification.permission==="granted"){ new Notification(`MS Signal: ${res.side}`, {body:`Entry ${res.entry.toFixed(2)} · SL ${res.sl.toFixed(2)} · TP ${res.tp.toFixed(2)}`}); } }catch(e){}
+  }
+  render();
 }
 
-function resetSignal(){
-  // clear result + chart, back to idle state so fresh order analyze ho sake
-  state.result = null;
-  state.candles = [];
-  document.getElementById("resultCard").classList.remove("show");
-  const btn = document.getElementById("analyzeBtn");
-  btn.className = "big-btn idle";
-  btn.textContent = "🔍 ANALYZE";
-  document.getElementById("btnSub").textContent = "Reset hogya — naya order lein, ANALYZE dabayein";
-  // clear chart
-  const cv = document.getElementById("chart");
-  const ctx = cv.getContext("2d");
-  ctx.clearRect(0, 0, cv.width, cv.height);
+/* manual force analyze */
+async function analyzeNow(){
+  state.candles=[]; state.htf=[]; lastOhlc=0;
+  state.lastSide="";
+  await liveLoop();
 }
 
-function showResult(r){
-  document.getElementById("resultCard").classList.add("show");
+/* ---------- render ---------- */
+function render(){
+  document.getElementById("pxPrice").textContent = state.bid>0? state.bid.toFixed(DIGITS) : "--";
+  document.getElementById("pxTf").textContent = "XAU/USD · "+(state.tf===1?"1m":"5m");
+
+  const r = state.result;
+  if(!r){ return; }
   const badge=document.getElementById("sigBadge");
   badge.className="sig-badge sig-"+r.side.toLowerCase();
   badge.textContent=r.side;
-  document.getElementById("sigConf").innerHTML=`<b>${r.confidence||Math.max(r.buy,r.sell)}%</b> confidence · BUY ${r.buy} / SELL ${r.sell}`;
-  document.getElementById("sltpEntry").textContent=r.entry?r.entry.toFixed(DIGITS):"--";
-  document.getElementById("sltpSL").textContent=r.sl?r.sl.toFixed(DIGITS):"--";
-  document.getElementById("sltpTP").textContent=r.tp?r.tp.toFixed(DIGITS):"--";
+  const conf = r.side!=="WAIT"? `<b>${Math.max(r.buy,r.sell)}%</b> confidence · BUY ${r.buy} / SELL ${r.sell}` : `Market clear direction nahi — wait karein (BUY ${r.buy} / SELL ${r.sell})`;
+  document.getElementById("sigConf").innerHTML=conf;
+
+  document.getElementById("sltpEntry").textContent = r.entry? r.entry.toFixed(DIGITS) : "--";
+  document.getElementById("sltpSL").textContent = r.sl? r.sl.toFixed(DIGITS) : "--";
+  document.getElementById("sltpTP").textContent = r.tp? r.tp.toFixed(DIGITS) : "--";
   document.getElementById("buyScore").textContent=r.buy;
   document.getElementById("sellScore").textContent=r.sell;
   document.getElementById("entryVal").textContent=r.entry?r.entry.toFixed(DIGITS):"--";
   document.getElementById("slVal").textContent=r.sl?r.sl.toFixed(DIGITS):"--";
   document.getElementById("tpVal").textContent=r.tp?r.tp.toFixed(DIGITS):"--";
-  const rr = (r.tp&&r.sl)? (Math.abs(r.tp-r.entry)/Math.abs(r.entry-r.sl)).toFixed(1):"--";
+  const rr = (r.tp&&r.sl)? (Math.abs(r.tp-r.entry)/Math.abs(r.entry-r.sl)).toFixed(2):"--";
   document.getElementById("rrVal").textContent=rr;
   document.getElementById("indRsi").textContent=r.rsi?r.rsi.toFixed(1):"--";
   document.getElementById("indAdx").textContent=r.adx?r.adx.toFixed(1):"--";
   document.getElementById("indAtr").textContent=r.atr?r.atr.toFixed(2):"--";
   document.getElementById("indEma").textContent=r.e21?r.e21.toFixed(2):"--";
-  drawChart();
-}
 
-function copySignal(){
-  const r=state.result;
-  if(!r||!r.entry) return;
-  const txt=`MS SIGNAL: ${r.side}\nEntry: ${r.entry.toFixed(DIGITS)}\nSL: ${r.sl.toFixed(DIGITS)}\nTP: ${r.tp.toFixed(DIGITS)}\nConfidence: ${Math.max(r.buy,r.sell)}%`;
-  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>{ const b=document.querySelector(".copy-btn"); const o=b.textContent; b.textContent="✅ Copied!"; setTimeout(()=>b.textContent=o,1500); }).catch(()=>{}); }
+  // direction badge
+  const dir=marketDir(state.candles);
+  const db=document.getElementById("dirBadge");
+  db.textContent=dir;
+  db.className="dir "+(dir==="UP"?"dir-up":dir==="DOWN"?"dir-down":"dir-range");
+
+  drawChart();
 }
 
 function drawChart(){
@@ -349,24 +367,24 @@ function drawChart(){
   ctx.clearRect(0,0,W,H);
   const cs=state.candles;
   if(cs.length<2)return;
-  const view=cs.slice(-70);
+  const view=cs.slice(-80);
   let mn=1e9,mx=-1e9;
   for(const c of view){mn=Math.min(mn,c.low);mx=Math.max(mx,c.high);}
   if(mx-mn<1e-9){mx+=1;mn-=1;}
   const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
   const xStep=W/view.length;
   ctx.strokeStyle="rgba(40,50,69,.5)";ctx.lineWidth=1;
-  for(let i=0;i<=3;i++){const y=8+(H-16)*i/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  for(let i=0;i<=4;i++){const y=8+(H-16)*i/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
   const closes=cs.map(c=>c.close);
   const e21=ema(closes,21),e55=ema(closes,55);
   const yOf=v=>8+(H-16)*(1-(v-mn)/(mx-mn));
   const xOf=i=>i*xStep+xStep/2;
-  function line(arr,color){ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<arr.length;i++){const x=xOf(i),y=yOf(arr[i]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();}
+  function line(arr,color){ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.beginPath();for(let i=0;i<arr.length;i++){const x=xOf(i),y=yOf(arr[i]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();}
   line(e21,"#22d3ee"); line(e55,"#f0b90b");
   for(let i=0;i<view.length;i++){
     const c=view[i];const x=xOf(i);
     const up=c.close>=c.open;
-    ctx.strokeStyle=up?"#22c55e":"#ef4444";ctx.fillStyle=up?"#22c55e":"#ef4444";ctx.lineWidth=1;
+    ctx.strokeStyle=up?"#22c55e":"#ef4444";ctx.fillStyle=up?"#22c55e":"#ef4444";ctx.lineWidth=1.2;
     ctx.beginPath();ctx.moveTo(x,yOf(c.high));ctx.lineTo(x,yOf(c.low));ctx.stroke();
     const bh=Math.max(xStep*0.6,2);
     ctx.fillRect(x-bh/2,yOf(Math.max(c.open,c.close)),bh,Math.max(Math.abs(yOf(c.open)-yOf(c.close)),1));
@@ -374,24 +392,21 @@ function drawChart(){
   const r=state.result;
   if(r&&r.side!=="WAIT"&&r.sl&&r.tp){
     ctx.setLineDash([5,4]);
-    ctx.strokeStyle="#f87171";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,yOf(r.sl));ctx.lineTo(W,yOf(r.sl));ctx.stroke();
+    ctx.strokeStyle="#f87171";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,yOf(r.sl));ctx.lineTo(W,yOf(r.sl));ctx.stroke();
     ctx.strokeStyle="#4ade80";ctx.beginPath();ctx.moveTo(0,yOf(r.tp));ctx.lineTo(W,yOf(r.tp));ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle="#f87171";ctx.font="10px sans-serif";ctx.fillText("SL",4,yOf(r.sl)-3);
+    ctx.fillStyle="#f87171";ctx.font="11px sans-serif";ctx.fillText("SL",4,yOf(r.sl)-3);
     ctx.fillStyle="#4ade80";ctx.fillText("TP",4,yOf(r.tp)-3);
     ctx.fillStyle="#fcd535";ctx.fillText("ENTRY",4,yOf(r.entry)-3);
-    ctx.strokeStyle="#fcd535";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,yOf(r.entry));ctx.lineTo(W,yOf(r.entry));ctx.stroke();
+    ctx.strokeStyle="#fcd535";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,yOf(r.entry));ctx.lineTo(W,yOf(r.entry));ctx.stroke();
   }
 }
 
-/* ---------- live price ticker (no signal, just price) ---------- */
-async function tick(){
-  const spot=await getSpot();
-  if(spot>0){
-    state.bid=spot-SPREAD_DEF/2; state.ask=spot+SPREAD_DEF/2;
-    document.getElementById("pxPrice").textContent=state.bid.toFixed(DIGITS);
-    document.getElementById("pxTf").textContent="XAU/USD · "+(state.tf===1?"1m":"5m");
-  }
+function copySignal(){
+  const r=state.result;
+  if(!r||!r.entry||r.side==="WAIT") return;
+  const txt=`MS SIGNAL: ${r.side}\nEntry: ${r.entry.toFixed(DIGITS)}\nSL: ${r.sl.toFixed(DIGITS)}\nTP: ${r.tp.toFixed(DIGITS)}\nConfidence: ${Math.max(r.buy,r.sell)}%`;
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>{ const b=document.querySelector(".copy-btn"); const o=b.textContent; b.textContent="✅ Copied!"; setTimeout(()=>b.textContent=o,1500); }).catch(()=>{}); }
 }
 
 /* ---------- controls ---------- */
@@ -400,17 +415,21 @@ document.querySelectorAll("#tfSeg button").forEach(btn=>{
     document.querySelectorAll("#tfSeg button").forEach(b=>b.classList.remove("active"));
     btn.classList.add("active");
     state.tf=parseInt(btn.dataset.tf);
-    state.candles=[]; state.htf=[]; state.result=null;
-    document.getElementById("resultCard").classList.remove("show");
-    tick();
+    state.candles=[]; state.htf=[]; state.lastSide="";
+    lastOhlc=0;
+    render();
   });
 });
 
 /* ---------- boot ---------- */
-tick();
+render();
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
-// keep price ticking
-setInterval(tick, 5000);
+if("Notification" in window && Notification.permission==="default"){
+  document.body.addEventListener("click",function once(){ Notification.requestPermission(); document.body.removeEventListener("click",once); },{once:true});
+}
+// AUTO-LIVE: chart + signal market ke saath update (3s)
+setInterval(liveLoop, 3000);
+liveLoop();
 </script>
 </body>
 </html>
