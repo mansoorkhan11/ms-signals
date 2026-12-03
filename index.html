@@ -185,7 +185,7 @@ function adx(cs,period=14){ if(cs.length<period*2)return{adx:22,pdi:20,mdi:18}; 
 /* ---------- fetch ---------- */
 async function fetchJSON(url){ const r=await fetch(url,{headers:{"Accept":"application/json"}}); if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); }
 async function getSpot(){ try{ const d=await fetchJSON(API_SPOT); return parseFloat(d.data.amount); }catch(e){ return 0; } }
-async function getKlines(tf){ const gran=tf===1?60:300; const d=await fetchJSON(API_KLINE+"?granularity="+gran+"&limit=120"); return d.reverse().map(r=>({time:r[0],open:r[3],high:r[2],low:r[1],close:r[4],vol:r[5]})); }
+async function getKlines(tf){ const gran=tf===1?60:300; const d=await fetchJSON(API_KLINE+"?granularity="+gran+"&limit=350"); return d.reverse().map(r=>({time:r[0],open:r[3],high:r[2],low:r[1],close:r[4],vol:r[5]})); }
 
 /* ---------- decisive signal ---------- */
 function computeSignal(candles, htf, bid, ask){
@@ -261,18 +261,15 @@ function computeSignal(candles, htf, bid, ask){
 }
 
 /* ---------- analyze (button triggered) ---------- */
-let analyzing=false;
 async function analyze(){
-  if(analyzing) return;
-  analyzing=true;
   const btn=document.getElementById("analyzeBtn");
   const sub=document.getElementById("btnSub");
   btn.className="big-btn loading";
-  btn.textContent="⏳ ANALYZING...";
-  sub.textContent="Market scan ho raha hai — thoda intezar...";
+  btn.textContent="⏳ SCANNING FULL CHART...";
+  sub.textContent="Poora chart scan ho raha hai — 5 second mein answer...";
 
   try{
-    // fetch fresh spot + candles (parallel)
+    // fetch fresh spot + candles (parallel) — full chart (max candles)
     const [spot, klines, htfK] = await Promise.all([
       getSpot(),
       getKlines(state.tf),
@@ -292,12 +289,12 @@ async function analyze(){
     const res=computeSignal(state.candles, state.htf, state.bid, state.ask);
     state.result=res;
     showResult(res);
+    sub.textContent="Done — naya signal ready, phir se ANALYZE kar sakte hain (unlimited)";
   }catch(e){
     sub.textContent="Error: internet check karein aur phir try karein";
   }
-  analyzing=false;
   btn.className="big-btn idle";
-  btn.textContent="🔍 ANALYZE MARKET";
+  btn.textContent="🔍 ANALYZE";
 }
 
 function resetSignal(){
