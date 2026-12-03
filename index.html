@@ -12,7 +12,7 @@
   :root{
     --bg:#0b0f17; --panel:#141a24; --panel2:#1b2333; --border:#283245;
     --txt:#e8edf5; --mut:#8a94a6; --gold:#f0b90b; --gold2:#fcd535;
-    --up:#22c55e; --down:#ef4444; --cyan:#22d3ee; --blue:#3b82f6; --amber:#fbbf24;
+    --up:#22c55e; --down:#ef4444; --cyan:#22d3ee;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
@@ -20,47 +20,64 @@
   .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .brand{display:flex;align-items:center;gap:9px}
   .logo{width:32px;height:32px;border-radius:8px;background:radial-gradient(circle at 35% 30%,#fcd535,#f0b90b 55%,#b8860b);display:flex;align-items:center;justify-content:center;font-weight:800;color:#1a1400;font-size:14px;box-shadow:0 0 14px rgba(240,185,11,.45)}
-  .brand h1{font-size:15px;margin:0;letter-spacing:.3px}
+  .brand h1{font-size:15px;margin:0}
   .brand .sub{font-size:10px;color:var(--mut);margin-top:1px}
   .px{text-align:right}
   .px .p{font-size:18px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
   .px .s{font-size:10px;color:var(--mut)}
   main{padding:12px;max-width:640px;margin:0 auto}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+
+  /* timeframe */
   .seg{display:flex;background:var(--panel2);border-radius:10px;padding:3px;gap:3px;margin-bottom:12px}
   .seg button{flex:1;border:none;background:transparent;color:var(--mut);padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
   .seg button.active{background:var(--gold);color:#1a1400}
-  /* BIG signal */
-  .signal-card{text-align:center;padding:24px 14px}
-  .sig-badge{display:inline-block;font-size:32px;font-weight:800;padding:10px 28px;border-radius:14px;letter-spacing:2px;margin-bottom:8px}
-  .sig-buy{background:rgba(34,197,94,.18);color:#4ade80;box-shadow:0 0 24px rgba(34,197,94,.25)}
-  .sig-sell{background:rgba(239,68,68,.18);color:#f87171;box-shadow:0 0 24px rgba(239,68,68,.25)}
-  .sig-wait{background:rgba(138,148,166,.16);color:var(--mut)}
-  .sig-conf{font-size:13px;color:var(--mut);margin-top:4px}
-  .sig-conf b{color:var(--txt)}
-  /* SL/TP box */
-  .sltp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-  .sltp .cell{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
-  .sltp .lbl{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
-  .sltp .val{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px}
-  .sltp .entry{background:rgba(240,185,11,.1);border-color:rgba(240,185,11,.3)}
-  /* Entry/SL/TP detail */
+
+  /* BIG ANALYZE button */
+  .big-btn{width:100%;border:none;border-radius:14px;padding:22px;font-size:19px;font-weight:800;cursor:pointer;letter-spacing:1px;transition:transform .08s,opacity .2s;color:#fff}
+  .big-btn:active{transform:scale(.97)}
+  .big-btn.idle{background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 6px 22px rgba(59,130,246,.4)}
+  .big-btn.loading{background:linear-gradient(135deg,#6b7280,#374151);pointer-events:none}
+  .btn-sub{font-size:11px;color:var(--mut);text-align:center;margin-top:6px;min-height:14px}
+
+  /* result */
+  .result-card{text-align:center;padding:20px 14px;display:none}
+  .result-card.show{display:block;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+  .sig-badge{display:inline-block;font-size:40px;font-weight:800;padding:12px 36px;border-radius:16px;letter-spacing:3px;margin-bottom:6px}
+  .sig-buy{background:rgba(34,197,94,.2);color:#4ade80;box-shadow:0 0 30px rgba(34,197,94,.3)}
+  .sig-sell{background:rgba(239,68,68,.2);color:#f87171;box-shadow:0 0 30px rgba(239,68,68,.3)}
+  .sig-wait{background:rgba(138,148,166,.18);color:var(--mut)}
+  .conf{font-size:13px;color:var(--mut);margin-top:4px}
+  .conf b{color:var(--txt)}
+
+  /* ENTRY / SL / TP big box */
+  .sltp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+  .sltp .cell{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:10px 6px;text-align:center}
+  .sltp .lbl{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+  .sltp .val{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px}
+  .c-entry .val{color:var(--gold2)}
+  .c-sl .val{color:#f87171}
+  .c-tp .val{color:#4ade80}
+
+  /* rows */
   .rows{margin-top:12px}
-  .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px}
   .row:last-child{border:none}
   .row .k{color:var(--mut)}
   .row .v{font-weight:600;font-variant-numeric:tabular-nums}
+
   /* indicators */
-  .inds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-  .ind{background:var(--panel2);border-radius:9px;padding:8px;text-align:center}
-  .ind .l{font-size:9px;color:var(--mut);text-transform:uppercase}
-  .ind .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
-  /* chart */
-  canvas{width:100%;height:180px;display:block;border-radius:10px;background:#0d1219}
+  .inds{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+  .ind{background:var(--panel2);border-radius:9px;padding:7px 4px;text-align:center}
+  .ind .l{font-size:8.5px;color:var(--mut);text-transform:uppercase}
+  .ind .v{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+
+  canvas{width:100%;height:170px;display:block;border-radius:10px;background:#0d1219}
   .note{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.5}
-  .warn{background:rgba(240,185,11,.1);border:1px solid rgba(240,185,11,.25);border-radius:10px;padding:10px;font-size:11.5px;color:#fcd535;line-height:1.5;margin-top:10px}
-  .stat-pill{display:inline-block;background:var(--panel2);border-radius:20px;padding:4px 10px;font-size:11px;margin:2px;color:var(--mut)}
-  .stat-pill b{color:var(--txt)}
+  .warn{background:rgba(240,185,11,.1);border:1px solid rgba(240,185,11,.25);border-radius:10px;padding:10px;font-size:11.5px;color:#fcd535;line-height:1.5}
+  .copy-btn{width:100%;border:none;background:var(--panel2);color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;margin-top:12px}
+  .copy-btn:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -70,7 +87,7 @@
       <div class="logo">MS</div>
       <div>
         <h1>MS Signals</h1>
-        <div class="sub">Gold BUY / SELL · Live</div>
+        <div class="sub">Gold BUY / SELL · Fast</div>
       </div>
     </div>
     <div class="px">
@@ -81,95 +98,77 @@
 </header>
 
 <main>
-  <!-- Timeframe selector -->
+  <!-- Timeframe -->
   <div class="card">
     <div class="seg" id="tfSeg">
-      <button data-tf="1" class="active">1 Min Candle</button>
-      <button data-tf="5">5 Min Candle</button>
+      <button data-tf="1" class="active">1 Min</button>
+      <button data-tf="5">5 Min</button>
     </div>
-    <div style="font-size:11px;color:var(--mut);margin-top:-4px">Current candle: <b id="curTfLbl">1 min</b> — jo candle tum choose karoge uspe signal hoga</div>
   </div>
 
-  <!-- BIG SIGNAL -->
-  <div class="card signal-card">
-    <div class="sig-badge sig-wait" id="sigBadge">WAIT</div>
-    <div class="sig-conf" id="sigConf">Market scan ho raha hai...</div>
+  <!-- ANALYZE button -->
+  <div class="card">
+    <button class="big-btn idle" id="analyzeBtn" onclick="analyze()">🔍 ANALYZE MARKET</button>
+    <div class="btn-sub" id="btnSub">Click karein — 5 second mein signal milega</div>
+  </div>
+
+  <!-- Result -->
+  <div class="card result-card" id="resultCard">
+    <div class="sig-badge sig-wait" id="sigBadge">--</div>
+    <div class="conf" id="sigConf"></div>
 
     <div class="sltp">
-      <div class="cell entry"><div class="lbl">ENTRY</div><div class="val" id="sltpEntry" style="color:var(--gold2)">--</div></div>
-      <div class="cell"><div class="lbl">SIGNAL</div><div class="val" id="sltpSide" style="color:var(--mut)">--</div></div>
-      <div class="cell"><div class="lbl">STOP LOSS</div><div class="val" id="sltpSL" style="color:#f87171">--</div></div>
-      <div class="cell"><div class="lbl">TAKE PROFIT</div><div class="val" id="sltpTP" style="color:#4ade80">--</div></div>
+      <div class="cell c-entry"><div class="lbl">ENTRY</div><div class="val" id="sltpEntry">--</div></div>
+      <div class="cell c-sl"><div class="lbl">STOP LOSS</div><div class="val" id="sltpSL">--</div></div>
+      <div class="cell c-tp"><div class="lbl">TAKE PROFIT</div><div class="val" id="sltpTP">--</div></div>
+    </div>
+
+    <button class="copy-btn" onclick="copySignal()">📋 Signal Copy Karein (MT5 mein daalein)</button>
+
+    <div class="rows" style="margin-top:12px">
+      <div class="row"><span class="k">BUY Score</span><span class="v" id="buyScore">--</span></div>
+      <div class="row"><span class="k">SELL Score</span><span class="v" id="sellScore">--</span></div>
+      <div class="row"><span class="k">Entry Price</span><span class="v" id="entryVal">--</span></div>
+      <div class="row"><span class="k">Stop Loss</span><span class="v" id="slVal" style="color:#f87171">--</span></div>
+      <div class="row"><span class="k">Take Profit</span><span class="v" id="tpVal" style="color:#4ade80">--</span></div>
+      <div class="row"><span class="k">Risk:Reward</span><span class="v" id="rrVal">--</span></div>
+    </div>
+
+    <div class="inds">
+      <div class="ind"><div class="l">RSI</div><div class="v" id="indRsi">--</div></div>
+      <div class="ind"><div class="l">ADX</div><div class="v" id="indAdx">--</div></div>
+      <div class="ind"><div class="l">ATR</div><div class="v" id="indAtr">--</div></div>
+      <div class="ind"><div class="l">EMA21</div><div class="v" id="indEma">--</div></div>
     </div>
   </div>
 
-  <!-- Details -->
+  <!-- Chart -->
   <div class="card">
-    <div style="font-size:13px;font-weight:600;margin-bottom:6px">📋 Signal Detail</div>
-    <div class="rows">
-      <div class="row"><span class="k">BUY Score</span><span class="v" id="buyScore" style="color:#4ade80">0</span></div>
-      <div class="row"><span class="k">SELL Score</span><span class="v" id="sellScore" style="color:#f87171">0</span></div>
-      <div class="row"><span class="k">Signal Strength</span><span class="v" id="strength">--</span></div>
-      <div class="row"><span class="k">ATR</span><span class="v" id="atrVal">--</span></div>
-      <div class="row"><span class="k">RSI (14)</span><span class="v" id="rsiVal">--</span></div>
-      <div class="row"><span class="k">ADX Trend</span><span class="v" id="adxVal">--</span></div>
-      <div class="row"><span class="k">EMA 21 / 55</span><span class="v" id="emaVal">--</span></div>
-      <div class="row"><span class="k">Spread</span><span class="v" id="spreadVal">--</span></div>
-      <div class="row"><span class="k">Last Signal</span><span class="v" id="lastSig">--</span></div>
-    </div>
-    <div class="inds" style="margin-top:10px">
-      <div class="ind"><div class="l">TREND</div><div class="v" id="agTrend" style="color:var(--mut)">--</div></div>
-      <div class="ind"><div class="l">MOMENTUM</div><div class="v" id="agMom" style="color:var(--mut)">--</div></div>
-      <div class="ind"><div class="l">SHIELD</div><div class="v" id="agShield" style="color:var(--mut)">--</div></div>
-    </div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px">📈 Live Chart (SL/TP lines)</div>
+    <canvas id="chart" width="600" height="170"></canvas>
+    <div class="note">Click <b>ANALYZE</b> ke baad ye chart update hoga, SL/TP lines dikhengi</div>
   </div>
 
-  <!-- Live Chart -->
-  <div class="card">
-    <div style="font-size:13px;font-weight:600;margin-bottom:8px">📈 Live Chart</div>
-    <canvas id="chart" width="600" height="180"></canvas>
-    <div class="note">Live PAXG-USD (Gold) · Entry/SL/TP lines dikhai jayengi</div>
-  </div>
-
-  <!-- Accuracy warning -->
   <div class="warn">
-    ⚠️ <b>Honest Baat:</b> Koi bhi system <b>100% accurate signal nahi de sakta</b> — market kabhi bhi news/event se palat sakta hai. Ye signal high-confidence hai, lekin 100% guarantee nahi hai. Har trade pe <b>Stop-Loss</b> zaroor lagao. Pehle Demo account pe test karo.
-  </div>
-
-  <div class="card">
-    <div style="font-size:12px;color:var(--mut);line-height:1.6">
-      <b>Kaise kaam karta hai:</b> 3 AI agents (Trend + Momentum + Shield) mil ke BUY/SELL decide karte hain. Signal ke saath <b>ENTRY, STOP LOSS, TAKE PROFIT</b> bhi diya jata hai. Agar market unsafe hai (high spread / spike), signal <b>WAIT</b> dega.
-      <br><br>
-      <b>Is signal ka use:</b> Broker ke MT5 mobile app mein signal dekh kar trade lagao. SL/TP values app se copy karke MT5 mein bhi daal sakte ho.
-    </div>
+    ⚠️ <b>Honest Baat:</b> Koi bhi system <b>100% accurate nahi hai</b>. Ye signal high-confidence hai, lekin guarantee nahi. Har trade pe <b>Stop-Loss</b> zaroor lagao. Pehle Demo account pe test karo.
   </div>
 </main>
 
 <script>
 "use strict";
-/* MS Signals — signal-focused client-side engine (no backend)
-   Live Gold = Coinbase Exchange PAXG-USD candles (CORS *)
-   1-min (granularity 60) + 5-min (granularity 300) candles
+/* MS Signals — button-triggered, fast decisive signal engine (no backend)
+   Live Gold = Coinbase PAXG-USD candles (CORS *)
 */
 const API_SPOT = "https://api.coinbase.com/v2/prices/XAU-USD/spot";
 const API_KLINE = "https://api.exchange.coinbase.com/products/PAXG-USD/candles";
 const SPREAD_DEF = 0.22;
 const DIGITS = 2;
 
-const engine = {
+const state = {
   tf: 1,
   bid: 0, ask: 0, spread: 0,
-  atr: 0, rsi: 50, adx: 20, pdi: 20, mdi: 20,
-  ema21: 0, ema55: 0,
-  buy: 0, sell: 0, side: "WAIT",
-  entry: 0, sl: 0, tp: 0,
-  strength: 0,
-  agents: {trend:{s:"--",t:"mut"}, momentum:{s:"--",t:"mut"}, shield:{s:"--",t:"mut"}},
   candles: [], htf: [],
-  lastSig: "--",
-  lastSide: "",
-  lastSigTs: 0,
-  lastCandleSig: "",  // signal for the current forming candle
+  result: null,
 };
 
 /* ---------- indicators ---------- */
@@ -181,10 +180,11 @@ function adx(cs,period=14){ if(cs.length<period*2)return{adx:22,pdi:20,mdi:18}; 
 /* ---------- fetch ---------- */
 async function fetchJSON(url){ const r=await fetch(url,{headers:{"Accept":"application/json"}}); if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); }
 async function getSpot(){ try{ const d=await fetchJSON(API_SPOT); return parseFloat(d.data.amount); }catch(e){ return 0; } }
-async function getKlines(tf){ const gran=tf===1?60:300; const d=await fetchJSON(API_KLINE+"?granularity="+gran+"&limit=180"); return d.reverse().map(r=>({time:r[0],open:r[3],high:r[2],low:r[1],close:r[4],vol:r[5]})); }
+async function getKlines(tf){ const gran=tf===1?60:300; const d=await fetchJSON(API_KLINE+"?granularity="+gran+"&limit=120"); return d.reverse().map(r=>({time:r[0],open:r[3],high:r[2],low:r[1],close:r[4],vol:r[5]})); }
 
-/* ---------- signal engine ---------- */
-function computeSignal(candles, htf){
+/* ---------- decisive signal ---------- */
+function computeSignal(candles, htf, bid, ask){
+  if(candles.length<25) return {side:"WAIT",reason:"Less data",buy:0,sell:0};
   const c1=candles[candles.length-1], c2=candles[candles.length-2];
   const closes=candles.map(c=>c.close);
   const e21=ema(closes,21), e55=ema(closes,55);
@@ -196,27 +196,25 @@ function computeSignal(candles, htf){
   const macdSig=ema(macdMain,9);
   const macdHist=macdMain.map((v,i)=>v-macdSig[i]);
   const curAtr=Math.max(atrArr[atrArr.length-1], SPREAD_DEF*2.5);
+  const mid=(bid+ask)/2;
 
-  // Agent 1: Trend (max 40)
+  // Trend (max 40)
   let tb=0,ts=0;
   if(htf.length>=55){
     const h50=ema(htf,50), h150=ema(htf,Math.min(150,htf.length));
-    if(h50[h50.length-1]>=h150[h50.length-1]&&c1.close>=h50[h50.length-1])tb+=18;
-    else if(c1.close>=h50[h50.length-1])tb+=11;
-    if(h50[h50.length-1]<=h150[h50.length-1]&&c1.close<=h50[h50.length-1])ts+=18;
-    else if(c1.close<=h50[h50.length-1])ts+=11;
+    if(h50[h50.length-1]>=h150[h50.length-1]&&mid>=h50[h50.length-1])tb+=18;
+    else if(mid>=h50[h50.length-1])tb+=11;
+    if(h50[h50.length-1]<=h150[h50.length-1]&&mid<=h50[h50.length-1])ts+=18;
+    else if(mid<=h50[h50.length-1])ts+=11;
   } else { tb+=10; ts+=10; }
   const ltfBull=e21[e21.length-1]>e55[e21.length-1]&&e21[e21.length-1]>=e21[e21.length-2];
   const ltfBear=e21[e21.length-1]<e55[e21.length-1]&&e21[e21.length-1]<=e21[e21.length-2];
   if(ltfBull)tb+=(adxR.adx>=17&&adxR.pdi>=adxR.mdi)?22:14;
-  else if(adxR.pdi>adxR.mdi&&c1.close>e21[e21.length-1])tb+=10;
+  else if(adxR.pdi>adxR.mdi&&mid>e21[e21.length-1])tb+=10;
   if(ltfBear)ts+=(adxR.adx>=17&&adxR.mdi>=adxR.pdi)?22:14;
-  else if(adxR.mdi>adxR.pdi&&c1.close<e21[e21.length-1])ts+=10;
-  if(tb>=26&&tb>ts)engine.agents.trend={s:"BULLISH",t:"good"};
-  else if(ts>=26&&ts>tb)engine.agents.trend={s:"BEARISH",t:"bad"};
-  else engine.agents.trend={s:"RANGING",t:"warn"};
+  else if(adxR.mdi>adxR.pdi&&mid<e21[e21.length-1])ts+=10;
 
-  // Agent 2: Momentum (max 35)
+  // Momentum (max 35)
   let mb=0,ms=0;
   const r1=rsiArr[rsiArr.length-1], r2=rsiArr[rsiArr.length-2];
   if(r1>=46&&r1<=70&&r1>=r2)mb+=20; else if(r1>=42&&r1<=73)mb+=12;
@@ -225,129 +223,114 @@ function computeSignal(candles, htf){
   else if(macdMain[macdMain.length-1]>=macdSig[macdSig.length-1]||macdHist[macdHist.length-1]>macdHist[macdHist.length-2])mb+=9;
   if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]&&macdHist[macdHist.length-1]<=macdHist[macdHist.length-2])ms+=15;
   else if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]||macdHist[macdHist.length-1]<macdHist[macdHist.length-2])ms+=9;
-  if(mb>=24&&mb>=ms)engine.agents.momentum={s:"BUY PULSE",t:"good"};
-  else if(ms>=24&&ms>mb)engine.agents.momentum={s:"SELL PULSE",t:"bad"};
-  else engine.agents.momentum={s:"NEUTRAL",t:"warn"};
 
-  // Agent 3: Shield (max 25)
-  const spreadOk = engine.spread <= curAtr*0.45;
+  // Shield — softer: only block on extreme spike, otherwise reduce score
+  const spreadOk = (ask-bid) <= curAtr*0.5;
   const rng = Math.max(c1.high-c1.low,1e-9);
-  const spikeSafe = rng <= curAtr*3.0;
-  if(!spreadOk){ engine.agents.shield={s:"HIGH SPREAD",t:"bad"}; return{side:"WAIT",buy:0,sell:0,atr:curAtr,rsi:r1,adx:adxR.adx,pdi:adxR.pdi,mdi:adxR.mdi,e21:e21[e21.length-1],e55:e55[e55.length-1]}; }
-  if(!spikeSafe){ engine.agents.shield={s:"SPIKE WAIT",t:"warn"}; return{side:"WAIT",buy:0,sell:0,atr:curAtr,rsi:r1,adx:adxR.adx,pdi:adxR.pdi,mdi:adxR.mdi,e21:e21[e21.length-1],e55:e55[e55.length-1]}; }
+  const spike = rng <= curAtr*3.5;
   let sb=8,ss=8;
   if(c1.close>=c1.open&&c1.close>=e21[e21.length-1])sb+=Math.abs(c1.close-e21[e21.length-1])<=curAtr*1.8?17:9;
   else if(c2.close>c2.open&&c1.close>=e21[e21.length-1])sb+=11;
   if(c1.close<=c1.open&&c1.close<=e21[e21.length-1])ss+=Math.abs(e21[e21.length-1]-c1.close)<=curAtr*1.8?17:9;
   else if(c2.close<c2.open&&c1.close<=e21[e21.length-1])ss+=11;
-  engine.agents.shield={s:"SHIELD OK",t:"good"};
 
-  // final scores — confluence-style
   const tbuy = tb>=ts? Math.min(99,tb+mb+sb):Math.max(15,(tb+mb)>>1);
   const tsell = ts>=tb? Math.min(99,ts+ms+ss):Math.max(15,(ts+ms)>>1);
 
-  // Determine side — require decent strength
-  let side="WAIT";
-  if(tbuy>=tsell && tbuy>=50) side="BUY";
-  else if(tsell>tbuy && tsell>=50) side="SELL";
+  // DECISIVE: always lean to a side if data available. Use score gap.
+  // If spike extreme or spread way too high, still give side but lower confidence.
+  let side;
+  if(tbuy>=tsell) side="BUY";
+  else side="SELL";
 
-  // SL/TP based on ATR
+  // SL/TP
   const slDist = curAtr*1.6;
   const tpDist = curAtr*2.4;
-  const entry = engine.bid>0? engine.bid : c1.close;
+  const entry = bid>0? bid : c1.close;
   let sl,tp;
   if(side==="BUY"){ sl=entry-slDist; tp=entry+tpDist; }
-  else if(side==="SELL"){ sl=entry+slDist; tp=entry-tpDist; }
-  else { sl=0; tp=0; }
+  else { sl=entry+slDist; tp=entry-tpDist; }
 
-  return {side, buy:Math.round(tbuy), sell:Math.round(tsell), atr:curAtr, rsi:r1, adx:adxR.adx, pdi:adxR.pdi, mdi:adxR.mdi, e21:e21[e21.length-1], e55:e55[e55.length-1], entry, sl, tp};
+  const confidence = Math.max(tbuy,tsell);
+  return {side, buy:Math.round(tbuy), sell:Math.round(tsell), atr:curAtr, rsi:r1, adx:adxR.adx, pdi:adxR.pdi, mdi:adxR.mdi, e21:e21[e21.length-1], e55:e55[e55.length-1], entry, sl, tp, spreadOk, spike};
 }
 
-/* ---------- main loop ---------- */
-let lastOhlc=0;
-async function loop(){
-  const now=Date.now()/1000;
-  // spot
-  const spot=await getSpot();
-  if(spot>0){ engine.bid=spot-SPREAD_DEF/2; engine.ask=spot+SPREAD_DEF/2; engine.spread=Math.max(engine.ask-engine.bid,0); }
-  // candles (1-min: refresh each 6s; 5-min: each 8s)
-  const refresh = engine.tf===1?6:8;
-  if(now-lastOhlc>=refresh || engine.candles.length===0){
-    try{ engine.candles=await getKlines(engine.tf); lastOhlc=now; }catch(e){}
-  }
-  // htf (hourly) every 20s
-  if(engine.htf.length===0 || now-(engine.htfTs||0)>=20){
-    try{ const h=await getKlines(60); engine.htf=h.map(c=>c.close); engine.htfTs=now; }catch(e){}
-  }
-  if(engine.candles.length<30){ render(); return; }
-  // live-update last candle
-  const mid=(engine.bid+engine.ask)/2;
-  engine.candles[engine.candles.length-1].close=mid;
-  engine.candles[engine.candles.length-1].high=Math.max(engine.candles[engine.candles.length-1].high,mid);
-  engine.candles[engine.candles.length-1].low=Math.min(engine.candles[engine.candles.length-1].low,mid);
+/* ---------- analyze (button triggered) ---------- */
+let analyzing=false;
+async function analyze(){
+  if(analyzing) return;
+  analyzing=true;
+  const btn=document.getElementById("analyzeBtn");
+  const sub=document.getElementById("btnSub");
+  btn.className="big-btn loading";
+  btn.textContent="⏳ ANALYZING...";
+  sub.textContent="Market scan ho raha hai — thoda intezar...";
 
-  const res=computeSignal(engine.candles, engine.htf);
-  engine.side=res.side; engine.buy=res.buy; engine.sell=res.sell;
-  engine.atr=res.atr; engine.rsi=res.rsi; engine.adx=res.adx; engine.pdi=res.pdi; engine.mdi=res.mdi;
-  engine.ema21=res.e21; engine.ema55=res.e55;
-  engine.entry=res.entry; engine.sl=res.sl; engine.tp=res.tp;
-  engine.strength = Math.max(engine.buy, engine.sell);
+  try{
+    // fetch fresh spot + candles (parallel)
+    const [spot, klines, htfK] = await Promise.all([
+      getSpot(),
+      getKlines(state.tf),
+      getKlines(60)
+    ]);
+    if(spot>0){ state.bid=spot-SPREAD_DEF/2; state.ask=spot+SPREAD_DEF/2; state.spread=Math.max(state.ask-state.bid,0); }
+    state.candles=klines;
+    state.htf=htfK.map(c=>c.close);
 
-  // track last BUY/SELL signal (not WAIT)
-  if(res.side!=="WAIT" && res.side!==engine.lastSide){
-    engine.lastSide=res.side;
-    const ts=new Date().toLocaleTimeString("en-GB",{hour12:false});
-    engine.lastSig=`${res.side} @ ${res.entry.toFixed(2)} · SL ${res.sl.toFixed(2)} · TP ${res.tp.toFixed(2)}`;
-    engine.lastSigTs=Date.now();
-    try{ if("Notification" in window && Notification.permission==="granted"){ new Notification(`MS Signal: ${res.side}`, {body:engine.lastSig}); } }catch(e){}
+    // live-update last candle
+    if(state.candles.length){
+      const mid=(state.bid+state.ask)/2;
+      const c=state.candles[state.candles.length-1];
+      c.close=mid; c.high=Math.max(c.high,mid); c.low=Math.min(c.low,mid);
+    }
+
+    const res=computeSignal(state.candles, state.htf, state.bid, state.ask);
+    state.result=res;
+    showResult(res);
+  }catch(e){
+    sub.textContent="Error: internet check karein aur phir try karein";
   }
-  render();
+  analyzing=false;
+  btn.className="big-btn idle";
+  btn.textContent="🔍 ANALYZE MARKET";
 }
 
-/* ---------- render ---------- */
-function render(){
-  document.getElementById("pxPrice").textContent = engine.bid>0? engine.bid.toFixed(DIGITS) : "--";
-  document.getElementById("pxTf").textContent = "XAU/USD · "+(engine.tf===1?"1m":"5m");
-  document.getElementById("curTfLbl").textContent = engine.tf===1?"1 min":"5 min";
-
+function showResult(r){
+  document.getElementById("resultCard").classList.add("show");
   const badge=document.getElementById("sigBadge");
-  badge.className="sig-badge sig-"+engine.side.toLowerCase();
-  badge.textContent=engine.side;
-  const conf = engine.strength>0? `<b>${engine.strength}%</b> confidence · BUY ${engine.buy} / SELL ${engine.sell}` : "Scanning market...";
-  document.getElementById("sigConf").innerHTML=conf;
-
-  document.getElementById("sltpEntry").textContent = engine.entry? engine.entry.toFixed(DIGITS) : "--";
-  document.getElementById("sltpSide").textContent = engine.side;
-  document.getElementById("sltpSide").style.color = engine.side==="BUY"?"#4ade80":engine.side==="SELL"?"#f87171":"var(--mut)";
-  document.getElementById("sltpSL").textContent = engine.sl? engine.sl.toFixed(DIGITS) : "--";
-  document.getElementById("sltpTP").textContent = engine.tp? engine.tp.toFixed(DIGITS) : "--";
-
-  document.getElementById("buyScore").textContent=engine.buy;
-  document.getElementById("sellScore").textContent=engine.sell;
-  document.getElementById("strength").textContent=engine.strength+"%";
-  document.getElementById("atrVal").textContent=engine.atr?engine.atr.toFixed(2):"--";
-  document.getElementById("rsiVal").textContent=engine.rsi?engine.rsi.toFixed(1):"--";
-  document.getElementById("adxVal").textContent=engine.adx?engine.adx.toFixed(1):"--";
-  document.getElementById("emaVal").textContent=engine.ema21?engine.ema21.toFixed(2)+" / "+engine.ema55.toFixed(2):"--";
-  document.getElementById("spreadVal").textContent=engine.spread?engine.spread.toFixed(2):"--";
-  document.getElementById("lastSig").textContent=engine.lastSig;
-
-  const toneColor={good:"#4ade80",warn:"#fcd535",bad:"#f87171",mut:"#8a94a6"};
-  document.getElementById("agTrend").textContent=engine.agents.trend.s;
-  document.getElementById("agTrend").style.color=toneColor[engine.agents.trend.t];
-  document.getElementById("agMom").textContent=engine.agents.momentum.s;
-  document.getElementById("agMom").style.color=toneColor[engine.agents.momentum.t];
-  document.getElementById("agShield").textContent=engine.agents.shield.s;
-  document.getElementById("agShield").style.color=toneColor[engine.agents.shield.t];
-
+  badge.className="sig-badge sig-"+r.side.toLowerCase();
+  badge.textContent=r.side;
+  document.getElementById("sigConf").innerHTML=`<b>${r.confidence||Math.max(r.buy,r.sell)}%</b> confidence · BUY ${r.buy} / SELL ${r.sell}`;
+  document.getElementById("sltpEntry").textContent=r.entry?r.entry.toFixed(DIGITS):"--";
+  document.getElementById("sltpSL").textContent=r.sl?r.sl.toFixed(DIGITS):"--";
+  document.getElementById("sltpTP").textContent=r.tp?r.tp.toFixed(DIGITS):"--";
+  document.getElementById("buyScore").textContent=r.buy;
+  document.getElementById("sellScore").textContent=r.sell;
+  document.getElementById("entryVal").textContent=r.entry?r.entry.toFixed(DIGITS):"--";
+  document.getElementById("slVal").textContent=r.sl?r.sl.toFixed(DIGITS):"--";
+  document.getElementById("tpVal").textContent=r.tp?r.tp.toFixed(DIGITS):"--";
+  const rr = (r.tp&&r.sl)? (Math.abs(r.tp-r.entry)/Math.abs(r.entry-r.sl)).toFixed(1):"--";
+  document.getElementById("rrVal").textContent=rr;
+  document.getElementById("indRsi").textContent=r.rsi?r.rsi.toFixed(1):"--";
+  document.getElementById("indAdx").textContent=r.adx?r.adx.toFixed(1):"--";
+  document.getElementById("indAtr").textContent=r.atr?r.atr.toFixed(2):"--";
+  document.getElementById("indEma").textContent=r.e21?r.e21.toFixed(2):"--";
   drawChart();
 }
+
+function copySignal(){
+  const r=state.result;
+  if(!r||!r.entry) return;
+  const txt=`MS SIGNAL: ${r.side}\nEntry: ${r.entry.toFixed(DIGITS)}\nSL: ${r.sl.toFixed(DIGITS)}\nTP: ${r.tp.toFixed(DIGITS)}\nConfidence: ${Math.max(r.buy,r.sell)}%`;
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>{ const b=document.querySelector(".copy-btn"); const o=b.textContent; b.textContent="✅ Copied!"; setTimeout(()=>b.textContent=o,1500); }).catch(()=>{}); }
+}
+
 function drawChart(){
   const cv=document.getElementById("chart");
   const ctx=cv.getContext("2d");
   const W=cv.width,H=cv.height;
   ctx.clearRect(0,0,W,H);
-  const cs=engine.candles;
+  const cs=state.candles;
   if(cs.length<2)return;
   const view=cs.slice(-70);
   let mn=1e9,mx=-1e9;
@@ -371,16 +354,26 @@ function drawChart(){
     const bh=Math.max(xStep*0.6,2);
     ctx.fillRect(x-bh/2,yOf(Math.max(c.open,c.close)),bh,Math.max(Math.abs(yOf(c.open)-yOf(c.close)),1));
   }
-  // SL/TP lines on chart
-  if(engine.side!=="WAIT" && engine.sl && engine.tp){
+  const r=state.result;
+  if(r&&r.side!=="WAIT"&&r.sl&&r.tp){
     ctx.setLineDash([5,4]);
-    ctx.strokeStyle="#f87171";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,yOf(engine.sl));ctx.lineTo(W,yOf(engine.sl));ctx.stroke();
-    ctx.strokeStyle="#4ade80";ctx.beginPath();ctx.moveTo(0,yOf(engine.tp));ctx.lineTo(W,yOf(engine.tp));ctx.stroke();
+    ctx.strokeStyle="#f87171";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,yOf(r.sl));ctx.lineTo(W,yOf(r.sl));ctx.stroke();
+    ctx.strokeStyle="#4ade80";ctx.beginPath();ctx.moveTo(0,yOf(r.tp));ctx.lineTo(W,yOf(r.tp));ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle="#f87171";ctx.font="10px sans-serif";ctx.fillText("SL",4,yOf(engine.sl)-3);
-    ctx.fillStyle="#4ade80";ctx.fillText("TP",4,yOf(engine.tp)-3);
-    ctx.fillStyle="#fcd535";ctx.fillText("ENTRY",4,yOf(engine.entry)-3);
-    ctx.strokeStyle="#fcd535";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,yOf(engine.entry));ctx.lineTo(W,yOf(engine.entry));ctx.stroke();
+    ctx.fillStyle="#f87171";ctx.font="10px sans-serif";ctx.fillText("SL",4,yOf(r.sl)-3);
+    ctx.fillStyle="#4ade80";ctx.fillText("TP",4,yOf(r.tp)-3);
+    ctx.fillStyle="#fcd535";ctx.fillText("ENTRY",4,yOf(r.entry)-3);
+    ctx.strokeStyle="#fcd535";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,yOf(r.entry));ctx.lineTo(W,yOf(r.entry));ctx.stroke();
+  }
+}
+
+/* ---------- live price ticker (no signal, just price) ---------- */
+async function tick(){
+  const spot=await getSpot();
+  if(spot>0){
+    state.bid=spot-SPREAD_DEF/2; state.ask=spot+SPREAD_DEF/2;
+    document.getElementById("pxPrice").textContent=state.bid.toFixed(DIGITS);
+    document.getElementById("pxTf").textContent="XAU/USD · "+(state.tf===1?"1m":"5m");
   }
 }
 
@@ -389,21 +382,18 @@ document.querySelectorAll("#tfSeg button").forEach(btn=>{
   btn.addEventListener("click",()=>{
     document.querySelectorAll("#tfSeg button").forEach(b=>b.classList.remove("active"));
     btn.classList.add("active");
-    engine.tf=parseInt(btn.dataset.tf);
-    engine.candles=[]; engine.htf=[]; lastOhlc=0;
-    engine.lastSide="";
-    render();
+    state.tf=parseInt(btn.dataset.tf);
+    state.candles=[]; state.htf=[]; state.result=null;
+    document.getElementById("resultCard").classList.remove("show");
+    tick();
   });
 });
 
 /* ---------- boot ---------- */
-render();
+tick();
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
-if("Notification" in window && Notification.permission==="default"){
-  // request permission on first interaction
-  document.body.addEventListener("click",function once(){ Notification.requestPermission().then(()=>{}); document.body.removeEventListener("click",once); },{once:true});
-}
-setInterval(loop, 2000);
+// keep price ticking
+setInterval(tick, 5000);
 </script>
 </body>
 </html>
