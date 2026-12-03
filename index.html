@@ -38,6 +38,8 @@
   .big-btn:active{transform:scale(.97)}
   .big-btn.idle{background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 6px 22px rgba(59,130,246,.4)}
   .big-btn.loading{background:linear-gradient(135deg,#6b7280,#374151);pointer-events:none}
+  .btn-row{align-items:stretch}
+  .btn-row .big-btn{padding:18px 10px;font-size:15px;letter-spacing:.5px}
   .btn-sub{font-size:11px;color:var(--mut);text-align:center;margin-top:6px;min-height:14px}
 
   /* result */
@@ -106,10 +108,13 @@
     </div>
   </div>
 
-  <!-- ANALYZE button -->
+  <!-- ANALYZE + RESET buttons -->
   <div class="card">
-    <button class="big-btn idle" id="analyzeBtn" onclick="analyze()">🔍 ANALYZE MARKET</button>
-    <div class="btn-sub" id="btnSub">Click karein — 5 second mein signal milega</div>
+    <div class="btn-row" style="display:flex;gap:8px">
+      <button class="big-btn idle" id="analyzeBtn" onclick="analyze()" style="flex:2">🔍 ANALYZE</button>
+      <button class="big-btn reset-btn" onclick="resetSignal()" style="flex:1;background:linear-gradient(135deg,#334155,#1e293b)">↺ RESET</button>
+    </div>
+    <div class="btn-sub" id="btnSub">Click ANALYZE — 5 second mein signal milega</div>
   </div>
 
   <!-- Result -->
@@ -293,6 +298,21 @@ async function analyze(){
   analyzing=false;
   btn.className="big-btn idle";
   btn.textContent="🔍 ANALYZE MARKET";
+}
+
+function resetSignal(){
+  // clear result + chart, back to idle state so fresh order analyze ho sake
+  state.result = null;
+  state.candles = [];
+  document.getElementById("resultCard").classList.remove("show");
+  const btn = document.getElementById("analyzeBtn");
+  btn.className = "big-btn idle";
+  btn.textContent = "🔍 ANALYZE";
+  document.getElementById("btnSub").textContent = "Reset hogya — naya order lein, ANALYZE dabayein";
+  // clear chart
+  const cv = document.getElementById("chart");
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
 }
 
 function showResult(r){
