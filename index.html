@@ -145,10 +145,13 @@
     <div class="note">Chart market ke saath auto-update hoga (3 second). SL/TP lines signal ke hisaab se dikhengi</div>
   </div>
 
-  <!-- Manual analyze -->
+  <!-- Manual analyze + Reset -->
   <div class="card">
-    <button class="analyze-btn" onclick="analyzeNow()">🔍 FORCE ANALYZE (abhi scan karo)</button>
-    <div class="note" style="margin-top:6px">Auto-mode chal raha hai. Yahan click karke abhi foran scan kar sakte hain.</div>
+    <div class="btn-row" style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="analyze-btn" onclick="analyzeNow()" style="flex:2;margin:0">🔍 FORCE ANALYZE</button>
+      <button class="analyze-btn" onclick="resetSignal()" style="flex:1;background:linear-gradient(135deg,#334155,#1e293b);margin:0">↺ RESET</button>
+    </div>
+    <div class="note">FORCE ANALYZE = abhi scan karo · RESET = purana signal clear karo, naya start karo</div>
   </div>
 
   <div class="warn">
@@ -183,7 +186,7 @@ function adx(cs,period=14){ if(cs.length<period*2)return{adx:22,pdi:20,mdi:18}; 
 
 /* ---------- fetch ---------- */
 async function fetchJSON(url){ const r=await fetch(url,{headers:{"Accept":"application/json"}}); if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); }
-async function getSpot(){ try{ const d=await fetchJSON(API_SPOT); return parseFloat(d.data.amount); }catch(e){ return 0; } }
+async function getSpot(){ try{ const d=await fetchJSON(API_SPOT+"?_="+Date.now()); return parseFloat(d.data.amount); }catch(e){ return 0; } }
 async function getKlines(tf){ const gran=tf===1?60:300; const d=await fetchJSON(API_KLINE+"?granularity="+gran+"&limit=350"); return d.reverse().map(r=>({time:r[0],open:r[3],high:r[2],low:r[1],close:r[4],vol:r[5]})); }
 
 /* ---------- market direction ---------- */
@@ -257,16 +260,16 @@ function computeSignal(candles, htf, bid, ask){
   const tbuy = tb>=ts? Math.min(99,tb+mb+sb):Math.max(15,(tb+mb)>>1);
   const tsell = ts>=tb? Math.min(99,ts+ms+ss):Math.max(15,(ts+ms)>>1);
 
-  // ---- DECISION: balanced, market-following ----
-  // Require clear direction + spread/spike safe. Ranging market = WAIT.
+  // ---- DECISION: decisive — lean to stronger side, market-following ----
+  // Pick the side with higher score. Only WAIT if shield blocks or scores near-equal.
   let side="WAIT";
   if(!spreadOk || !spikeSafe){
     side="WAIT"; // shield blocking — no trade
   } else {
     const gap = Math.abs(tbuy - tsell);
-    if(tbuy > tsell + 8 && tbuy >= 50) side="BUY";
-    else if(tsell > tbuy + 8 && tsell >= 50) side="SELL";
-    else side="WAIT"; // scores too close = no clear direction
+    if(tbuy > tsell && tbuy >= 45) side="BUY";
+    else if(tsell > tbuy && tsell >= 45) side="SELL";
+    else side="WAIT"; // scores near-equal = no clear direction
   }
 
   // SL/TP
@@ -321,6 +324,35 @@ async function analyzeNow(){
   state.candles=[]; state.htf=[]; lastOhlc=0;
   state.lastSide="";
   await liveLoop();
+}
+
+function resetSignal(){
+  state.result=null;
+  state.candles=[];
+  state.lastSide="";
+  const badge=document.getElementById("sigBadge");
+  badge.className="sig-badge sig-wait";
+  badge.textContent="WAIT";
+  document.getElementById("sigConf").textContent="Reset hogya — naya scan shuru karein (FORCE ANALYZE)";
+  document.getElementById("sltpEntry").textContent="--";
+  document.getElementById("sltpSL").textContent="--";
+  document.getElementById("sltpTP").textContent="--";
+  document.getElementById("buyScore").textContent="--";
+  document.getElementById("sellScore").textContent="--";
+  document.getElementById("entryVal").textContent="--";
+  document.getElementById("slVal").textContent="--";
+  document.getElementById("tpVal").textContent="--";
+  document.getElementById("rrVal").textContent="--";
+  document.getElementById("indRsi").textContent="--";
+  document.getElementById("indAdx").textContent="--";
+  document.getElementById("indAtr").textContent="--";
+  document.getElementById("indEma").textContent="--";
+  const db=document.getElementById("dirBadge");
+  db.textContent="RANGING"; db.className="dir dir-range";
+  const cv=document.getElementById("chart");
+  const ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  liveLoop();
 }
 
 /* ---------- render ---------- */
