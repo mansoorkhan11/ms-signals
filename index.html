@@ -221,59 +221,58 @@ function computeSignal(candles, htf, bid, ask){
   const curAtr=Math.max(atrArr[atrArr.length-1], SPREAD_DEF*2.5);
   const mid=(bid+ask)/2;
 
-  // ---- Trend (max 40) ----
+  // ---- Trend (max 45) ----
   let tb=0,ts=0;
   if(htf.length>=55){
     const h50=ema(htf,50), h150=ema(htf,Math.min(150,htf.length));
-    if(h50[h50.length-1]>=h150[h50.length-1]&&mid>=h50[h50.length-1])tb+=18;
-    else if(mid>=h50[h50.length-1])tb+=11;
-    if(h50[h50.length-1]<=h150[h50.length-1]&&mid<=h50[h50.length-1])ts+=18;
-    else if(mid<=h50[h50.length-1])ts+=11;
-  } else { tb+=10; ts+=10; }
+    if(h50[h50.length-1]>=h150[h50.length-1]&&mid>=h50[h50.length-1])tb+=20;
+    else if(mid>=h50[h50.length-1])tb+=12;
+    if(h50[h50.length-1]<=h150[h50.length-1]&&mid<=h50[h50.length-1])ts+=20;
+    else if(mid<=h50[h50.length-1])ts+=12;
+  } else { tb+=12; ts+=12; }
   const ltfBull=e21[e21.length-1]>e55[e21.length-1]&&e21[e21.length-1]>=e21[e21.length-2];
   const ltfBear=e21[e21.length-1]<e55[e21.length-1]&&e21[e21.length-1]<=e21[e21.length-2];
-  if(ltfBull)tb+=(adxR.adx>=17&&adxR.pdi>=adxR.mdi)?22:14;
-  else if(adxR.pdi>adxR.mdi&&mid>e21[e21.length-1])tb+=10;
-  if(ltfBear)ts+=(adxR.adx>=17&&adxR.mdi>=adxR.pdi)?22:14;
-  else if(adxR.mdi>adxR.pdi&&mid<e21[e21.length-1])ts+=10;
+  if(ltfBull)tb+=(adxR.adx>=17&&adxR.pdi>=adxR.mdi)?25:16;
+  else if(adxR.pdi>adxR.mdi&&mid>e21[e21.length-1])tb+=12;
+  if(ltfBear)ts+=(adxR.adx>=17&&adxR.mdi>=adxR.pdi)?25:16;
+  else if(adxR.mdi>adxR.pdi&&mid<e21[e21.length-1])ts+=12;
 
-  // ---- Momentum (max 35) ----
+  // ---- Momentum (max 40) ----
   let mb=0,ms=0;
   const r1=rsiArr[rsiArr.length-1], r2=rsiArr[rsiArr.length-2];
-  if(r1>=46&&r1<=70&&r1>=r2)mb+=20; else if(r1>=42&&r1<=73)mb+=12;
-  if(r1>=30&&r1<=54&&r1<=r2)ms+=20; else if(r1>=27&&r1<=58)ms+=12;
-  if(macdMain[macdMain.length-1]>=macdSig[macdSig.length-1]&&macdHist[macdHist.length-1]>=macdHist[macdHist.length-2])mb+=15;
-  else if(macdMain[macdMain.length-1]>=macdSig[macdSig.length-1]||macdHist[macdHist.length-1]>macdHist[macdHist.length-2])mb+=9;
-  if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]&&macdHist[macdHist.length-1]<=macdHist[macdHist.length-2])ms+=15;
-  else if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]||macdHist[macdHist.length-1]<macdHist[macdHist.length-2])ms+=9;
+  if(r1>=46&&r1<=70&&r1>=r2)mb+=22; else if(r1>=42&&r1<=73)mb+=14;
+  if(r1>=30&&r1<=54&&r1<=r2)ms+=22; else if(r1>=27&&r1<=58)ms+=14;
+  if(macdMain[macdMain.length-1]>=macdSig[macdSig.length-1]&&macdHist[macdHist.length-1]>=macdHist[macdHist.length-2])mb+=18;
+  else if(macdMain[macdMain.length-1]>=macdSig[macdSig.length-1]||macdHist[macdHist.length-1]>macdHist[macdHist.length-2])mb+=10;
+  if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]&&macdHist[macdHist.length-1]<=macdHist[macdHist.length-2])ms+=18;
+  else if(macdMain[macdMain.length-1]<=macdSig[macdSig.length-1]||macdHist[macdHist.length-1]<macdHist[macdHist.length-2])ms+=10;
 
-  // ---- Shield (max 25) ----
-  const spreadOk = (ask-bid) <= curAtr*0.5;
-  const rng = Math.max(c1.high-c1.low,1e-9);
-  const spikeSafe = rng <= curAtr*3.5;
+  // ---- Shield (max 25) — PRO: natural range, relaxed threshold ----
+  const naturalRange = Math.max(c1.open-c1.low, c1.high-c1.open, 1e-9);
+  const spreadOk = (ask-bid) <= curAtr*0.8;
+  const spikeSafe = naturalRange <= curAtr*6.0;
   let sb=8,ss=8;
-  if(c1.close>=c1.open&&c1.close>=e21[e21.length-1])sb+=Math.abs(c1.close-e21[e21.length-1])<=curAtr*1.8?17:9;
+  if(c1.close>=c1.open&&c1.close>=e21[e21.length-1])sb+=Math.abs(c1.close-e21[e21.length-1])<=curAtr*2.0?17:9;
   else if(c2.close>c2.open&&c1.close>=e21[e21.length-1])sb+=11;
-  if(c1.close<=c1.open&&c1.close<=e21[e21.length-1])ss+=Math.abs(e21[e21.length-1]-c1.close)<=curAtr*1.8?17:9;
+  if(c1.close<=c1.open&&c1.close<=e21[e21.length-1])ss+=Math.abs(e21[e21.length-1]-c1.close)<=curAtr*2.0?17:9;
   else if(c2.close<c2.open&&c1.close<=e21[e21.length-1])ss+=11;
 
-  const tbuy = tb>=ts? Math.min(99,tb+mb+sb):Math.max(15,(tb+mb)>>1);
-  const tsell = ts>=tb? Math.min(99,ts+ms+ss):Math.max(15,(ts+ms)>>1);
+  const tbuy = tb>=ts? Math.min(99,tb+mb+sb):Math.max(20,(tb+mb)>>1);
+  const tsell = ts>=tb? Math.min(99,ts+ms+ss):Math.max(20,(ts+ms)>>1);
 
-  // ---- DECISION: decisive — always pick stronger side, market-following ----
-  // Pick the side with higher score. Only WAIT if shield blocks or scores truly equal.
+  // ---- DECISION: PRO decisive — pick stronger side ----
   let side="WAIT";
   if(!spreadOk || !spikeSafe){
-    side="WAIT"; // shield blocking — no trade
+    side="WAIT";
   } else {
     if(tbuy > tsell) side="BUY";
     else if(tsell > tbuy) side="SELL";
-    else side="WAIT"; // scores exactly equal
+    else side="WAIT";
   }
 
-  // SL/TP
-  const slDist = curAtr*1.6;
-  const tpDist = curAtr*2.4;
+  // SL/TP — PRO
+  const slDist = curAtr*1.5;
+  const tpDist = curAtr*2.5;
   const entry = bid>0? bid : c1.close;
   let sl=0,tp=0;
   if(side==="BUY"){ sl=entry-slDist; tp=entry+tpDist; }
@@ -292,7 +291,7 @@ async function liveLoop(){
   const spot=await getSpot();
   if(spot>0){ state.bid=spot-SPREAD_DEF/2; state.ask=spot+SPREAD_DEF/2; state.spread=Math.max(state.ask-state.bid,0); }
   // candles refresh — 1min: every 4s, 5min: every 6s (keep chart live)
-  const refresh = state.tf===1?4:6;
+  const refresh = state.tf===1?1:2;
   if(now-lastOhlc>=refresh || state.candles.length===0){
     try{ state.candles=await getKlines(state.tf); lastOhlc=now; }catch(e){}
   }
@@ -459,7 +458,7 @@ if("Notification" in window && Notification.permission==="default"){
   document.body.addEventListener("click",function once(){ Notification.requestPermission(); document.body.removeEventListener("click",once); },{once:true});
 }
 // AUTO-LIVE: chart + signal market ke saath update (3s)
-setInterval(liveLoop, 3000);
+setInterval(liveLoop, 1000);
 liveLoop();
 </script>
 </body>
