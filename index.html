@@ -250,11 +250,13 @@ function computeSignal(candles,htf,bid,ask){
 }
 
 /* ---------- market direction helper ---------- */
-function marketDir(candles){
+function marketDir(candles, livePrice){
   if(candles.length<10)return"RANGING";
   const c=candles[candles.length-1];
   const prev=candles[candles.length-11];
-  const chg=(c.close-prev.close)/prev.close*100;
+  // Use live price if available — it reflects current market, candle may lag
+  const refPrice = (livePrice && livePrice>0) ? livePrice : c.close;
+  const chg=(refPrice-prev.close)/prev.close*100;
   if(chg>0.3)return"UP";
   if(chg<-0.3)return"DOWN";
   return"RANGING";
@@ -369,7 +371,8 @@ async function liveLoop(){
   // Compute signal on REAL candle data (no live price injection)
   const res=computeSignal(state.candles,state.htf,state.bid,state.ask);
   // Market direction check: if market going down, block BUY; if up, block SELL
-  const dir=marketDir(state.candles);
+  const mid=(state.bid+state.ask)/2;
+  const dir=marketDir(state.candles, mid);
   if(res.side==="BUY"&&dir==="DOWN"){res.side="SELL";}
   else if(res.side==="SELL"&&dir==="UP"){res.side="BUY";}
   else if(res.side!=="WAIT"&&dir==="RANGING"){res.side="WAIT";}
@@ -384,8 +387,8 @@ async function liveLoop(){
 function render(){
   const r=state.result;
   document.getElementById("pxPrice").textContent=state.bid?state.bid.toFixed(DIGITS):"--";
-  // direction badge
-  const dir=marketDir(state.candles);
+  // direction badge — use live price so it reflects real market
+  const dir=marketDir(state.candles, state.bid>0?(state.bid+state.ask)/2:0);
   const db=document.getElementById("dirBadge");
   if(db){db.textContent=dir;db.className="dir "+(dir==="UP"?"dir-up":dir==="DOWN"?"dir-down":"dir-range");}
   // signal
