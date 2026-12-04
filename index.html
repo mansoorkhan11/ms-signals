@@ -56,7 +56,31 @@
   .dir-up{background:rgba(34,197,94,.16);color:#4ade80}
   .dir-down{background:rgba(239,68,68,.16);color:#f87171}
   .dir-range{background:rgba(240,185,11,.16);color:#fcd535}
-  .chart-card canvas{width:100%;height:300px;display:block;border-radius:10px;background:#0d1219;border:1px solid var(--border)}
+  .chart-card canvas{width:100%;height:320px;display:block;border-radius:10px;background:#0d1219;border:1px solid var(--border)}
+
+  /* OPEN / CLOSE trade buttons */
+  .trade-row{display:flex;gap:10px;margin-bottom:14px}
+  .open-btn{flex:1;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;letter-spacing:1px}
+  .open-buy{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff}
+  .open-sell{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff}
+  .open-btn:disabled{opacity:.4;cursor:not-allowed}
+  .close-btn{flex:1;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#334155,#1e293b);color:#fff;letter-spacing:1px}
+  .close-btn:disabled{opacity:.3;cursor:not-allowed}
+  .trade-btn:active,.open-btn:active,.close-btn:active{transform:scale(.97)}
+
+  /* Position tracker */
+  .pos-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
+  .pos-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .pos-head .pt{font-size:13px;font-weight:600;color:var(--mut)}
+  .pos-status{font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px}
+  .pos-open{background:rgba(240,185,11,.2);color:#fcd535}
+  .pos-closed{background:rgba(138,148,166,.15);color:var(--mut)}
+  .pos-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pos-cell{background:var(--panel2,#1b2333);border:1px solid var(--border);border-radius:9px;padding:8px 6px;text-align:center}
+  .pos-cell .l{font-size:8.5px;color:var(--mut);text-transform:uppercase}
+  .pos-cell .v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+  .pos-pnl-positive{color:#4ade80}
+  .pos-pnl-negative{color:#f87171}
 
   /* ONLY ONE BUTTON — RESET */
   .reset-btn{width:100%;border:none;border-radius:14px;padding:18px;font-size:17px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#334155,#1e293b);color:#fff;letter-spacing:1px}
@@ -95,11 +119,34 @@
   <!-- LIVE CHART -->
   <div class="chart-card">
     <div class="chart-head">
-      <div class="t">📈 Live Market Chart</div>
+      <div class="t">📈 Live Gold Chart</div>
       <div class="dir dir-range" id="dirBadge">RANGING</div>
     </div>
-    <canvas id="chart" width="600" height="300"></canvas>
+    <canvas id="chart" width="600" height="320"></canvas>
   </div>
+
+  <!-- POSITION TRACKER -->
+  <div class="pos-box">
+    <div class="pos-head">
+      <div class="pt">💼 Trade Position</div>
+      <div class="pos-status pos-closed" id="posStatus">NO TRADE</div>
+    </div>
+    <div class="pos-grid">
+      <div class="pos-cell"><div class="l">Side</div><div class="v" id="posSide">--</div></div>
+      <div class="pos-cell"><div class="l">Entry</div><div class="v" id="posEntry">--</div></div>
+      <div class="pos-cell"><div class="l">SL</div><div class="v" id="posSL">--</div></div>
+      <div class="pos-cell"><div class="l">TP</div><div class="v" id="posTP">--</div></div>
+      <div class="pos-cell"><div class="l">Current</div><div class="v" id="posCurrent" style="color:var(--gold2)">--</div></div>
+      <div class="pos-cell"><div class="l">P/L</div><div class="v" id="posPnl">--</div></div>
+    </div>
+  </div>
+
+  <!-- TRADE BUTTONS -->
+  <div class="trade-row">
+    <button class="open-btn open-buy" id="openBuyBtn" onclick="openTrade('BUY')">🟢 OPEN BUY</button>
+    <button class="open-btn open-sell" id="openSellBtn" onclick="openTrade('SELL')">🔴 OPEN SELL</button>
+  </div>
+  <button class="close-btn" id="closeBtn" onclick="closeTrade()" disabled>✖ CLOSE TRADE</button>
 
   <button class="reset-btn" onclick="resetSignal()">↺ RESET</button>
 
@@ -414,6 +461,18 @@ function render(){
     document.getElementById("sltpTP").textContent="--";
   }
   drawChart();
+  // Auto-close trade if SL or TP hit
+  if(state.trade){
+    const t=state.trade;
+    const cur = state.bid>0 ? state.bid : t.entry;
+    if(t.side==="BUY" && cur<=t.sl){ closeTrade(); }
+    else if(t.side==="BUY" && cur>=t.tp){ closeTrade(); }
+    else if(t.side==="SELL" && cur>=t.sl){ closeTrade(); }
+    else if(t.side==="SELL" && cur<=t.tp){ closeTrade(); }
+    else { updateTradeUI(); }
+  } else {
+    updateTradeUI();
+  }
 }
 
 function resetSignal(){
@@ -433,6 +492,105 @@ function resetSignal(){
   const cv=document.getElementById("chart");
   if(cv){const ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);}
   liveLoop();
+}
+
+/* ---------- TRADE: Open / Close / Track ---------- */
+state.trade=null; // {side, entry, sl, tp}
+
+function openTrade(side){
+  const r=state.result;
+  if(!r || r.side==="WAIT" || !r.entry || !r.sl || !r.tp){
+    flashBtn("OPEN BUY","OPEN SELL");
+    return;
+  }
+  // Close any existing trade first
+  if(state.trade){ closeTrade(true); }
+  // Use signal's SL/TP or compute from ATR
+  const sl = r.sl || (state.bid - 1.5*curAtrApp());
+  const tp = r.tp || (state.bid + 2.5*curAtrApp());
+  const entry = r.entry || state.bid;
+  state.trade = {side:side, entry:entry, sl:sl, tp:tp, openedAt:Date.now()};
+  updateTradeUI();
+  flashBtn("OPEN BUY","OPEN SELL");
+}
+
+function closeTrade(silent){
+  if(!state.trade) return;
+  const t=state.trade;
+  const cur = state.bid>0 ? state.bid : 0;
+  let pnl=0;
+  if(t.side==="BUY"){ pnl = cur - t.entry; }
+  else { pnl = t.entry - cur; }
+  state.trade=null;
+  updateTradeUI();
+  if(!silent){
+    try{ if("Notification" in window && Notification.permission==="granted"){ new Notification("Trade Closed", {body:(pnl>=0?"+":"")+pnl.toFixed(2)}); } }catch(e){}
+  }
+}
+
+function curAtrApp(){
+  if(!state.candles.length) return SPREAD_DEF*2.5;
+  const cs=state.candles;
+  if(cs.length<2) return SPREAD_DEF*2.5;
+  // Simple ATR estimate from last 14 candles
+  let trs=[];
+  for(let i=Math.max(1,cs.length-14);i<cs.length;i++){
+    trs.push(Math.max(cs[i].high-cs[i].low, Math.abs(cs[i].high-cs[i-1].close), Math.abs(cs[i].low-cs[i-1].close)));
+  }
+  if(!trs.length) return SPREAD_DEF*2.5;
+  return trs.reduce((a,b)=>a+b,0)/trs.length;
+}
+
+function flashBtn(...ids){
+  ids.forEach(id=>{
+    const b=document.getElementById(id);
+    if(b){ b.style.transform="scale(.95)"; setTimeout(()=>{b.style.transform="";},150); }
+  });
+}
+
+function updateTradeUI(){
+  const sb=document.getElementById("posStatus");
+  const sd=document.getElementById("posSide");
+  const se=document.getElementById("posEntry");
+  const sl=document.getElementById("posSL");
+  const st=document.getElementById("posTP");
+  const sc=document.getElementById("posCurrent");
+  const sp=document.getElementById("posPnl");
+  const ob=document.getElementById("openBuyBtn");
+  const os=document.getElementById("openSellBtn");
+  const cb=document.getElementById("closeBtn");
+  const r=state.result;
+
+  if(!state.trade){
+    sb.textContent="NO TRADE"; sb.className="pos-status pos-closed";
+    sd.textContent="--"; se.textContent="--"; sl.textContent="--"; st.textContent="--";
+    sc.textContent = state.bid>0 ? state.bid.toFixed(DIGITS) : "--";
+    sp.textContent="--"; sp.className="pos-cell v";
+    cb.disabled=true;
+    // Enable open buttons only when signal is BUY or SELL
+    const canBuy = r && r.side==="BUY" && r.entry;
+    const canSell = r && r.side==="SELL" && r.entry;
+    ob.disabled=!canBuy;
+    os.disabled=!canSell;
+  }else{
+    const t=state.trade;
+    sb.textContent="TRADE OPEN"; sb.className="pos-status pos-open";
+    sd.textContent = t.side;
+    sd.style.color = t.side==="BUY" ? "#4ade80" : "#f87171";
+    se.textContent = t.entry.toFixed(DIGITS);
+    sl.textContent = t.sl.toFixed(DIGITS);
+    st.textContent = t.tp.toFixed(DIGITS);
+    const cur = state.bid>0 ? state.bid : t.entry;
+    sc.textContent = cur.toFixed(DIGITS);
+    let pnl;
+    if(t.side==="BUY") pnl = cur - t.entry;
+    else pnl = t.entry - cur;
+    sp.textContent = (pnl>=0?"+":"")+pnl.toFixed(DIGITS);
+    sp.className = "v " + (pnl>=0?"pos-pnl-positive":"pos-pnl-negative");
+    cb.disabled=false;
+    ob.disabled=true;
+    os.disabled=true;
+  }
 }
 
 /* boot */
