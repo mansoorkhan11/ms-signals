@@ -260,10 +260,10 @@ function computeSignal(candles, htf, bid, ask){
   const tbuy = tb>=ts? Math.min(99,tb+mb+sb):Math.max(20,(tb+mb)>>1);
   const tsell = ts>=tb? Math.min(99,ts+ms+ss):Math.max(20,(ts+ms)>>1);
 
-  // ---- DECISION: PRO decisive — pick stronger side ----
+  // ---- DECISION: PRO decisive — only spread blocks, spikeSafe is advisory ----
   let side="WAIT";
-  if(!spreadOk || !spikeSafe){
-    side="WAIT";
+  if(!spreadOk){
+    side="WAIT"; // spread too wide — only hard block
   } else {
     if(tbuy > tsell) side="BUY";
     else if(tsell > tbuy) side="SELL";
