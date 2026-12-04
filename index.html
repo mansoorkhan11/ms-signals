@@ -371,7 +371,6 @@ async function liveLoop(){
   // Compute signal on REAL candle data (no live price injection)
   const res=computeSignal(state.candles,state.htf,state.bid,state.ask);
   // Market direction check: if market going down, block BUY; if up, block SELL
-  const mid=(state.bid+state.ask)/2;
   const dir=marketDir(state.candles, mid);
   if(res.side==="BUY"&&dir==="DOWN"){res.side="SELL";}
   else if(res.side==="SELL"&&dir==="UP"){res.side="BUY";}
