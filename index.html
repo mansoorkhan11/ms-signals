@@ -257,8 +257,9 @@ function marketDir(candles, livePrice){
   // Use live price if available — it reflects current market, candle may lag
   const refPrice = (livePrice && livePrice>0) ? livePrice : c.close;
   const chg=(refPrice-prev.close)/prev.close*100;
-  if(chg>0.3)return"UP";
-  if(chg<-0.3)return"DOWN";
+  // Lower threshold — gold moves in small %, 0.15% = ~$5.4 which is a real move
+  if(chg>0.15)return"UP";
+  if(chg<-0.15)return"DOWN";
   return"RANGING";
 }
 
