@@ -327,8 +327,9 @@ function drawChart(){
   }
 }
 
-/* ---------- AUTO-LIVE loop ---------- */
+/* ---------- AUTO-LIVE loop with per-minute auto-reset ---------- */
 let lastOhlc=0;
+let curCandleTime=0; // track current candle's minute timestamp
 async function liveLoop(){
   const now=Date.now()/1000;
   const spot=await getSpot();
@@ -343,7 +344,28 @@ async function liveLoop(){
   if(state.candles.length<25){render();return;}
   const mid=(state.bid+state.ask)/2;
   const c=state.candles[state.candles.length-1];
+  // live-update last candle
   c.close=mid;c.high=Math.max(c.high,mid);c.low=Math.min(c.low,mid);
+
+  // ---- AUTO-RESET: new 1-min candle = old signal clear, new signal ----
+  if(state.tf===1){
+    const candleMin=Math.floor(c.time/60)*60; // minute boundary of this candle
+    if(curCandleTime===0){
+      curCandleTime=candleMin;
+    }else if(candleMin!==curCandleTime){
+      // NEW MINUTE — old candle khatam, new candle start
+      curCandleTime=candleMin;
+      state.result=null;
+      state.lastSide="";
+      document.getElementById("sigBadge").className="sig-badge sig-wait";
+      document.getElementById("sigBadge").textContent="NEW CANDLE";
+      document.getElementById("sigConf").textContent="Naya minute shuru — nayi scan...";
+      document.getElementById("sltpEntry").textContent="--";
+      document.getElementById("sltpTP").textContent="--";
+      try{if("Notification"in window&&Notification.permission==="granted"){new Notification("MS Signals","Naya 1-minute candle shuru hua — naya signal scan ho raha");}}catch(e){}
+    }
+  }
+
   const res=computeSignal(state.candles,state.htf,state.bid,state.ask);
   state.result=res;
   if(res.side!=="WAIT"&&res.side!==state.lastSide){
