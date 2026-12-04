@@ -343,12 +343,12 @@ async function liveLoop(){
   }
   if(state.candles.length<25){render();return;}
   const mid=(state.bid+state.ask)/2;
-  const c=state.candles[state.candles.length-1];
-  // live-update last candle
-  c.close=mid;c.high=Math.max(c.high,mid);c.low=Math.min(c.low,mid);
+  // DO NOT inject live price into candle — use REAL candle data for signal
+  // Live price used only for ENTRY display
 
   // ---- AUTO-RESET: new 1-min candle = old signal clear, new signal ----
   if(state.tf===1){
+    const c=state.candles[state.candles.length-1];
     const candleMin=Math.floor(c.time/60)*60; // minute boundary of this candle
     if(curCandleTime===0){
       curCandleTime=candleMin;
@@ -366,7 +366,13 @@ async function liveLoop(){
     }
   }
 
+  // Compute signal on REAL candle data (no live price injection)
   const res=computeSignal(state.candles,state.htf,state.bid,state.ask);
+  // Market direction check: if market going down, block BUY; if up, block SELL
+  const dir=marketDir(state.candles);
+  if(res.side==="BUY"&&dir==="DOWN"){res.side="SELL";}
+  else if(res.side==="SELL"&&dir==="UP"){res.side="BUY";}
+  else if(res.side!=="WAIT"&&dir==="RANGING"){res.side="WAIT";}
   state.result=res;
   if(res.side!=="WAIT"&&res.side!==state.lastSide){
     state.lastSide=res.side;
