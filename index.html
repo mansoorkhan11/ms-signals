@@ -139,19 +139,23 @@
   <div class="card chart-card">
     <div class="chart-head">
       <div class="t">📈 Live Market Chart</div>
-      <div class="dir dir-range" id="dirBadge">RANGING</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="dir dir-range" id="dirBadge">RANGING</span>
+        <span class="dir dir-up" id="refreshBadge" style="font-size:10px;opacity:.7">● LIVE</span>
+      </div>
     </div>
     <canvas id="chart" width="600" height="280"></canvas>
-    <div class="note">Chart market ke saath auto-update hoga (3 second). SL/TP lines signal ke hisaab se dikhengi</div>
+    <div class="note">Chart market ke saath auto-update hoga (1 second). SL/TP lines signal ke hisaab se dikhengi</div>
   </div>
 
-  <!-- Manual analyze + Reset -->
+  <!-- Manual analyze + Reset + Refresh -->
   <div class="card">
     <div class="btn-row" style="display:flex;gap:8px;margin-bottom:10px">
       <button class="analyze-btn" onclick="analyzeNow()" style="flex:2;margin:0">🔍 FORCE ANALYZE</button>
-      <button class="analyze-btn" onclick="resetSignal()" style="flex:1;background:linear-gradient(135deg,#334155,#1e293b);margin:0">↺ RESET</button>
+      <button class="analyze-btn" onclick="refreshNow()" style="flex:1;margin:0;background:linear-gradient(135deg,#059669,#047857)">🔄 REFRESH</button>
+      <button class="analyze-btn" onclick="resetSignal()" style="flex:1;margin:0;background:linear-gradient(135deg,#334155,#1e293b)">↺ RESET</button>
     </div>
-    <div class="note">FORCE ANALYZE = abhi scan karo · RESET = purana signal clear karo, naya start karo</div>
+    <div class="note">FORCE ANALYZE = abhi scan karo · REFRESH = chart+price abhi update karo · RESET = purana signal clear karo</div>
   </div>
 
   <div class="warn">
@@ -351,6 +355,19 @@ function resetSignal(){
   const ctx=cv.getContext("2d");
   ctx.clearRect(0,0,cv.width,cv.height);
   liveLoop();
+}
+
+async function refreshNow(){
+  // Force immediate chart + price + signal refresh
+  state.candles=[]; state.htf=[]; lastOhlc=0;
+  const rb=document.getElementById("refreshBadge");
+  if(rb){ rb.textContent="● UPDATING"; rb.style.color="#fbbf24"; }
+  try{
+    await liveLoop();
+  }catch(e){}
+  if(rb){ rb.textContent="● LIVE"; rb.style.color=""; }
+  // visual pulse on refresh badge
+  rb && rb.animate([{opacity:1},{opacity:.3},{opacity:1}],{duration:600});
 }
 
 /* ---------- render ---------- */
