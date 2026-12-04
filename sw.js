@@ -1,5 +1,5 @@
-// MS Signals service worker — v2 (force fresh HTML, only cache icons)
-const CACHE = "ms-signals-v2";
+// MS Signals service worker — v3 (force fresh HTML, only cache icons)
+const CACHE = "ms-signals-v3";
 const SHELL = ["./icons/icon-192.png", "./icons/icon-512.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -23,7 +23,7 @@ self.addEventListener("fetch", (e) => {
     return fetch(e.request).catch(() => caches.match("./index.html"));
   }
   // Icons/assets: cache-first
-  if (SHELL.some((s) => url.pathname.endsWith(s.replace("./", ""))) || url.pathname.includes("/icons/")) {
+  if (SHELL.some((s) => url.pathname.endsWith(s.replace("./", "")) || url.pathname.includes("/icons/"))) {
     e.respondWith(
       caches.match(e.request).then((r) => r || fetch(e.request).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; }))
     );
