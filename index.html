@@ -344,9 +344,9 @@ async function liveLoop(){
     try{const h=await getKlines(60);state.htf=h.map(c=>c.close);}catch(e){}
   }
   if(state.candles.length<25){render();return;}
-  const mid=(state.bid+state.ask)/2;
   // DO NOT inject live price into candle — use REAL candle data for signal
   // Live price used only for ENTRY display
+  const mid=(state.bid+state.ask)/2;
 
   // ---- AUTO-RESET: new 1-min candle = old signal clear, new signal ----
   if(state.tf===1){
